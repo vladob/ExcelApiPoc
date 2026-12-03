@@ -90,7 +90,7 @@ namespace ExcelApiPoc.AddIn.Services
                     generalLedgerImport);
 
                 PerformanceMaterialityWorksheetWriter.AddWorksheet(workbook, accountingEntityPackage,
-                    journalImport.FiscalYear, registerUzReportSelection.Statement.Statement.Id);
+                    journalImport.FiscalYear, registerUzReportSelection.Statement.Statement.Id, journalImport.PeriodStart, journalImport.PeriodEnd);
 
                 AuditWorkbookWorksheetLayout.Apply(workbook);
                 AuditWorkbookIdentity.Stamp(workbook);
@@ -171,7 +171,7 @@ namespace ExcelApiPoc.AddIn.Services
                     calculationFailure);
 
                 PerformanceMaterialityWorksheetWriter.AddWorksheet(workbook, accountingEntityPackage,
-                    journalImport.FiscalYear);
+                    journalImport.FiscalYear, null, journalImport.PeriodStart, journalImport.PeriodEnd);
 
                 AuditWorkbookWorksheetLayout.Apply(workbook);
                 AuditWorkbookIdentity.Stamp(workbook);
@@ -327,13 +327,13 @@ namespace ExcelApiPoc.AddIn.Services
                 StringComparison.Ordinal);
 
             string title = slovak
-                ? "Dátumy mimo účtovného roka"
-                : "Dates outside fiscal year";
+                ? "Dátumy mimo účtovného obdobia"
+                : "Dates outside accounting period";
 
             string message = slovak
                 ? exceptionalRows.Length.ToString("N0") +
-                  " riadkov účtovného denníka obsahuje dátum mimo účtovného roka " +
-                  journalImport.FiscalYear +
+                  " riadkov účtovného denníka obsahuje dátum mimo účtovného obdobia " +
+                  AccountingPeriod.Resolve(journalImport.FiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd) +
                   ".\r\n\r\nRiadky boli importované, ale automaticky vylúčené z výpočtu. " +
                   "Skontrolujte ich v hárku Accounting Journal. Pôvodné dátumy zostali zachované; " +
                   "audítor ich môže neskôr potvrdiť alebo zadať opravený dátum.\r\n\r\n" +
@@ -341,8 +341,8 @@ namespace ExcelApiPoc.AddIn.Services
                   firstDate.ToString("yyyy-MM-dd") + " – " +
                   lastDate.ToString("yyyy-MM-dd") + "."
                 : exceptionalRows.Length.ToString("N0") +
-                  " accounting-journal row(s) contain posting dates outside fiscal year " +
-                  journalImport.FiscalYear +
+                  " accounting-journal row(s) contain posting dates outside accounting period " +
+                  AccountingPeriod.Resolve(journalImport.FiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd) +
                   ".\r\n\r\nThe rows were imported but automatically excluded from calculation. " +
                   "Review them in the Accounting Journal worksheet. The original dates are preserved; " +
                   "the auditor can later accept the original date or enter a corrected date.\r\n\r\n" +

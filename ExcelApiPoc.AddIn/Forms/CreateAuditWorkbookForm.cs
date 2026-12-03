@@ -26,6 +26,9 @@ namespace ExcelApiPoc.AddIn.Forms
         private readonly ComboBox _accountingFormatComboBox;
         private readonly TextBox _icoTextBox;
         private readonly TextBox _fiscalYearTextBox;
+        private readonly System.Windows.Forms.CheckBox _customPeriod;
+        private readonly DateTimePicker _periodStart;
+        private readonly DateTimePicker _periodEnd;
         private readonly Button _continueButton;
         private readonly Workbook _auditWorkbook;
         private readonly List<string> _journalFilePaths = new List<string>();
@@ -45,7 +48,7 @@ namespace ExcelApiPoc.AddIn.Forms
             MinimizeBox = false;
             ShowInTaskbar = false;
             Width = 690;
-            Height = 460;
+            Height = 510;
 
             // Accounting journal
             AddLabel(UiText.Get("Create.AccountingJournal", _uiLanguage),15,22,145);
@@ -152,13 +155,33 @@ namespace ExcelApiPoc.AddIn.Forms
 
             _fiscalYearTextBox.SetBounds(165,292,100,23);
 
+            bool sk = _uiLanguage == SettingsService.SlovakUiLanguage;
+            _customPeriod = new System.Windows.Forms.CheckBox { Text = sk ? "Vlastné účtovné obdobie" : "Custom accounting period", AutoSize = true };
+            _customPeriod.SetBounds(165, 325, 280, 24);
+            _periodStart = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy", Enabled = false };
+            _periodEnd = new DateTimePicker { Format = DateTimePickerFormat.Custom, CustomFormat = "dd.MM.yyyy", Enabled = false };
+            _periodStart.SetBounds(165, 355, 135, 23);
+            _periodEnd.SetBounds(355, 355, 135, 23);
+            AddLabel(sk ? "Od" : "From", 115, 357, 45);
+            AddLabel(sk ? "Do" : "To", 310, 357, 40);
+            _customPeriod.CheckedChanged += (sender, args) => {
+                _periodStart.Enabled = _periodEnd.Enabled = _customPeriod.Checked;
+            };
+            _fiscalYearTextBox.TextChanged += (sender, args) => {
+                if (!_customPeriod.Checked && int.TryParse(_fiscalYearTextBox.Text, out int y) && y >= 1900 && y <= 9998) {
+                    _periodStart.Value = new DateTime(y, 1, 1);
+                    _periodEnd.Value = new DateTime(y, 12, 31);
+                }
+            };
+            Controls.Add(_customPeriod); Controls.Add(_periodStart); Controls.Add(_periodEnd);
+
             // Bottom buttons
             var settingsButton = new Button
             {
                 Text = UiText.Get("Create.Settings", _uiLanguage)
             };
 
-            settingsButton.SetBounds(15, 360, 105, 30);
+            settingsButton.SetBounds(15, 410, 105, 30);
             settingsButton.Click += SettingsButton_Click;
 
             var cancelButton = new Button
@@ -167,14 +190,14 @@ namespace ExcelApiPoc.AddIn.Forms
                 DialogResult = DialogResult.Cancel
             };
 
-            cancelButton.SetBounds(470, 360, 85, 30);
+            cancelButton.SetBounds(470, 410, 85, 30);
 
             _continueButton = new Button
             {
                 Text = UiText.Get("Create.Continue", _uiLanguage)
             };
 
-            _continueButton.SetBounds(565, 360, 85, 30);
+            _continueButton.SetBounds(565, 410, 85, 30);
             _continueButton.Click += ContinueButton_Click;
 
             Controls.Add(_journalPathTextBox);
@@ -452,7 +475,9 @@ namespace ExcelApiPoc.AddIn.Forms
                     GeneralLedgerFilePath = string.IsNullOrWhiteSpace(
                         generalLedgerPath) ? null : generalLedgerPath,
                     ExpectedIco = selectedIco,
-                    ExpectedFiscalYear = selectedFiscalYear
+                    ExpectedFiscalYear = selectedFiscalYear,
+                    PeriodStart = _customPeriod.Checked ? (DateTime?)_periodStart.Value.Date : null,
+                    PeriodEnd = _customPeriod.Checked ? (DateTime?)_periodEnd.Value.Date : null
                 };
                 importRequest.JournalFilePaths.AddRange(journalFilePaths);
 
@@ -556,7 +581,7 @@ namespace ExcelApiPoc.AddIn.Forms
                     calculationSelection =
                         AuditCalculationPackageSelectionService.Load(
                             journalImport.Ico,
-                            selectedFiscalYear);
+                            selectedFiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd);
                 }
                 catch (Exception calculationFailure)
                 {
@@ -638,7 +663,7 @@ namespace ExcelApiPoc.AddIn.Forms
                         selectedFiscalYear,
                         calculationSelection.FinancialStatementId,
                         calculationSelection.FinancialReportId,
-                        calculationSelection.RegisterUzTemplateId);
+                        calculationSelection.RegisterUzTemplateId, journalImport.PeriodStart, journalImport.PeriodEnd);
 
                 var reportContext = new AuditReportContext
                     {

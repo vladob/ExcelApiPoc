@@ -29,6 +29,9 @@ namespace ExcelApiPoc.AccountingImport.Models
         public string DocumentNumber { get; set; }
         public DateTime PostingDate { get; set; }
         public JournalDateExceptionResolution? DateExceptionResolution { get; set; }
+        // Transient parser provenance, never persisted as an auditor decision.
+        internal bool AutomaticCalendarDateExclusion { get; set; }
+        internal DateTime? ReviewedAccountingDate { get; set; }
         public DateTime? CorrectedPostingDate { get; set; }
         public DateTime EffectivePostingDate
         {

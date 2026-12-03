@@ -15,7 +15,7 @@ namespace ExcelApiPoc.AddIn.Services
         private const string MetadataName = "__PerformanceMatMetadata";
 
         public static void AddWorksheet(Excel.Workbook workbook,
-            AccountingEntityPackageEnvelope package, int fiscalYear, long? selectedStatementId = null)
+            AccountingEntityPackageEnvelope package, int fiscalYear, long? selectedStatementId = null, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             string path = Path.Combine(Path.GetTempPath(), "PerformanceMat-" + Guid.NewGuid().ToString("N") + ".xlsx");
             Excel.Workbook template = null;
@@ -50,6 +50,7 @@ namespace ExcelApiPoc.AddIn.Services
                 foreach (Excel.Name name in workbook.Names)
                     if (name.Name == "Zdroj" && Convert.ToString(name.RefersTo).Contains("#REF!")) name.Delete();
 
+                var period = ExcelApiPoc.AccountingImport.Models.AccountingPeriod.Resolve(fiscalYear, periodStart, periodEnd);
                 var mappings = ReadMappings(metadata);
                 // Replace XLOOKUP/array formulas with compatible scalar formulas and
                 // remove every illustrative amount from the supplied template.
@@ -84,7 +85,8 @@ namespace ExcelApiPoc.AddIn.Services
                     {
                         int year = fiscalYear - (column - 2);
                         var value = PerformanceMaterialityResolver.Resolve(package, mappings, source, year,
-                            column == 2 ? selectedStatementId : null, scope);
+                            column == 2 ? selectedStatementId : null, scope,
+                            period.Start.AddYears(2 - column), period.End.AddYears(2 - column));
                         var cell = (Excel.Range)sheet.Cells[row, column];
                         int firstRow = evidenceRow;
                         if (!value.Value.HasValue)

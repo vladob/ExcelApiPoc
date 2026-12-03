@@ -23,8 +23,9 @@ public sealed class AuditCalculationPackageService
     public async Task<AuditCalculationPackageV1?> GetAsync(
         string ico,
         int fiscalYear,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTime? periodStart = null, DateTime? periodEnd = null)
     {
+        var period = CalculationPeriod.Resolve(fiscalYear, periodStart, periodEnd);
         if (!await _candidateRepository.AccountingEntityExistsAsync(
                 ico,
                 cancellationToken))
@@ -52,7 +53,14 @@ public sealed class AuditCalculationPackageService
             await _candidateRepository.GetAsync(
                 ico,
                 fiscalYear,
-                cancellationToken);
+                cancellationToken, period.Start, period.End);
+
+        if (candidates.Count == 0)
+        {
+            string availability = await _candidateRepository.DescribePeriodAsync(ico, period, cancellationToken);
+            throw new CalculationPackageSelectionException(CalculationPackageSelectionFailure.NoCalculationReport,
+                $"No eligible mapped calculation report for IČO '{ico}', period {period.FromMonth} to {period.ToMonth}. " + availability);
+        }
 
         CalculationReportCandidate candidate =
             CalculationReportCandidateSelection.SelectExactlyOne(
@@ -80,6 +88,7 @@ public sealed class AuditCalculationPackageService
             GeneratedAtUtc = DateTimeOffset.UtcNow,
             Ico = candidate.Ico,
             FiscalYear = fiscalYear,
+            PeriodStart = period.Start, PeriodEnd = period.End,
             RegisterUzEntityId = candidate.RegisterUzEntityId,
             EntityName = candidate.EntityName,
             LegalFormCode = candidate.LegalFormCode,

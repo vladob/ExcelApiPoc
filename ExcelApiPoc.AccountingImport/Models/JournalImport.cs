@@ -14,6 +14,8 @@ namespace ExcelApiPoc.AccountingImport.Models
         public string Ico { get; set; }
         public string CompanyName { get; set; }
         public int FiscalYear { get; set; }
+        public System.DateTime? PeriodStart { get; set; }
+        public System.DateTime? PeriodEnd { get; set; }
         public DateTime ImportedAtUtc { get; set; }
         public int NormalizedTextFieldCount { get; set; }
         public List<JournalRow> Rows { get; } = new List<JournalRow>();

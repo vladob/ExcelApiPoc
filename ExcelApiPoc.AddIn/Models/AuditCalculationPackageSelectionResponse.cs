@@ -8,6 +8,8 @@ namespace ExcelApiPoc.AddIn.Models
         public DateTime GeneratedAtUtc { get; set; }
         public string Ico { get; set; }
         public int FiscalYear { get; set; }
+        public DateTime? PeriodStart { get; set; }
+        public DateTime? PeriodEnd { get; set; }
         public long RegisterUzEntityId { get; set; }
         public string EntityName { get; set; }
         public string LegalFormCode { get; set; }

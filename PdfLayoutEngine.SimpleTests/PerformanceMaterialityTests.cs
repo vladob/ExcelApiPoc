@@ -5,6 +5,35 @@ namespace PdfLayoutEngine.SimpleTests;
 
 public sealed class PerformanceMaterialityTests
 {
+    [Fact]
+    public void NonCalendarPeriodDoesNotSelectCalendarOrPreviousPeriodFiling()
+    {
+        var custom = Statement(2026, id: 2, amount: 50);
+        custom.Statement.PeriodFrom = "2025-10";
+        custom.Statement.PeriodTo = "2026-09";
+        var package = Package(Statement(2026, id: 1), custom);
+        Assert.Equal(150m, PerformanceMaterialityResolver.Resolve(package, Mappings, "Náklady", 2026,
+            periodStart: new DateTime(2025,10,1), periodEnd: new DateTime(2026,9,30)).Value);
+        Assert.Equal(300m, PerformanceMaterialityResolver.Resolve(package, Mappings, "Náklady", 2026).Value);
+        Assert.Null(PerformanceMaterialityResolver.Resolve(Package(Statement(2025)), Mappings, "Náklady", 2026,
+            periodStart: new DateTime(2025,10,1), periodEnd: new DateTime(2026,9,30)).Value);
+    }
+
+    [Fact]
+    public void AddInReportSelectionRequiresExactPeriodAndReportIdentity()
+    {
+        var custom = Statement(2026, id: 2);
+        custom.Statement.PeriodFrom = "2025-10";
+        custom.Statement.PeriodTo = "2026-09";
+        var package = Package(Statement(2026), custom);
+        var start = new DateTime(2025, 10, 1);
+        var end = new DateTime(2026, 9, 30);
+        Assert.Equal(200L, RegisterUzFinancialReportSelector.Select(package, 2026, 2, 200, 22, start, end).RegisterUzReportId);
+        Assert.Equal(100L, RegisterUzFinancialReportSelector.Select(package, 2026, 1, 100, 22).RegisterUzReportId);
+        Assert.Throws<InvalidOperationException>(() => RegisterUzFinancialReportSelector.Select(package, 2026, 1, 100, 22, start, end));
+        Assert.Throws<InvalidOperationException>(() => RegisterUzFinancialReportSelector.Select(package, 2026, 2, 200, 22));
+    }
+
     private static readonly SignificanceMapping[] Mappings = {
         new() { TableKey = "22_1", RowNumber = 8, Source = "Náklady" },
         new() { TableKey = "22_1", RowNumber = 12, Source = "Náklady " }

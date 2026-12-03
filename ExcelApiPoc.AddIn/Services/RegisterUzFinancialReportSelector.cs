@@ -12,7 +12,7 @@ namespace ExcelApiPoc.AddIn.Services
             int fiscalYear,
             long financialStatementId,
             long financialReportId,
-            int templateErpId)
+            int templateErpId, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             if (envelope == null)
             {
@@ -22,11 +22,9 @@ namespace ExcelApiPoc.AddIn.Services
             List<RegisterUzFinancialReportSelection> candidates =
                 new List<RegisterUzFinancialReportSelection>();
 
-            string expectedPeriodFrom =
-                fiscalYear.ToString(CultureInfo.InvariantCulture) + "-01";
-
-            string expectedPeriodTo =
-                fiscalYear.ToString(CultureInfo.InvariantCulture) + "-12";
+            var period = ExcelApiPoc.AccountingImport.Models.AccountingPeriod.Resolve(fiscalYear, periodStart, periodEnd);
+            string expectedPeriodFrom = period.Start.ToString("yyyy-MM", CultureInfo.InvariantCulture);
+            string expectedPeriodTo = period.End.ToString("yyyy-MM", CultureInfo.InvariantCulture);
 
             foreach (FinancialStatementEnvelope statementEnvelope
                      in envelope.FinancialStatements)
@@ -77,7 +75,7 @@ namespace ExcelApiPoc.AddIn.Services
                     $"The calculation-package API selected RegisterUZ report " +
                     $"{financialReportId} with template {templateErpId}, but " +
                     $"that report was not found in the accounting-entity " +
-                    $"package for fiscal year {fiscalYear}.");
+                    $"package for accounting period {period}.");
             }
 
             if (candidates.Count > 1)

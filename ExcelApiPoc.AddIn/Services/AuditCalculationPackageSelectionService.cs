@@ -18,7 +18,7 @@ namespace ExcelApiPoc.AddIn.Services
 
         public static AuditCalculationPackageSelectionResponse Load(
             string ico,
-            int fiscalYear)
+            int fiscalYear, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             if (string.IsNullOrWhiteSpace(ico))
             {
@@ -27,11 +27,12 @@ namespace ExcelApiPoc.AddIn.Services
                     nameof(ico));
             }
 
+            var period = ExcelApiPoc.AccountingImport.Models.AccountingPeriod.Resolve(fiscalYear, periodStart, periodEnd);
             string normalizedIco = ico.Trim();
             string relativePath =
                 $"api/v1/accounting-entities/" +
                 $"{Uri.EscapeDataString(normalizedIco)}/calculation-package" +
-                $"?fiscalYear={fiscalYear}";
+                $"?fiscalYear={fiscalYear}&periodStart={period.Start:yyyy-MM-dd}&periodEnd={period.End:yyyy-MM-dd}";
 
             using (HttpResponseMessage response = HttpClient
                 .GetAsync(SettingsService.BuildApiUri(relativePath))
@@ -56,6 +57,10 @@ namespace ExcelApiPoc.AddIn.Services
                         <AuditCalculationPackageSelectionResponse>(json);
 
                 Validate(selection, normalizedIco, fiscalYear);
+                bool custom = period.Start != new DateTime(fiscalYear, 1, 1) || period.End != new DateTime(fiscalYear, 12, 31);
+                if ((custom || selection.PeriodStart.HasValue || selection.PeriodEnd.HasValue) &&
+                    (selection.PeriodStart?.Date != period.Start || selection.PeriodEnd?.Date != period.End))
+                    throw new InvalidOperationException("The calculation API did not confirm the requested accounting period. Deploy the period-aware API and SQL migration.");
                 return selection;
             }
         }

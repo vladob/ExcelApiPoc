@@ -54,7 +54,7 @@ namespace ExcelApiPoc.AddIn.Services
                 identity.Ico,
                 identity.FiscalYear,
                 identity.AccountingFormat,
-                identity.SourceFileName);
+                identity.SourceFileName, identity.Period.Start, identity.Period.End);
 
             IReadOnlyList<AccountSummary> previousAccounts =
                 AccountWorksheetReader.Read(workbook);
@@ -169,15 +169,17 @@ namespace ExcelApiPoc.AddIn.Services
             string ico,
             int fiscalYear,
             string accountingFormat,
-            string sourceFileName)
+            string sourceFileName, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             IReadOnlyList<IDictionary<string, object>> rows =
                 AuditWorkbookTableReader.ReadRows(workbook, "JournalRows");
 
+            var period = AccountingPeriod.Resolve(fiscalYear, periodStart, periodEnd);
             var journal = new JournalImport
             {
                 Ico = ico,
                 FiscalYear = fiscalYear,
+                PeriodStart = period.Start, PeriodEnd = period.End,
                 AccountingFormat = accountingFormat,
                 SourceFileName = sourceFileName
             };
@@ -233,7 +235,7 @@ namespace ExcelApiPoc.AddIn.Services
                     row,
                     resolutionText,
                     correctedDate,
-                    fiscalYear);
+                    period);
                 journal.Rows.Add(row);
             }
 
@@ -244,9 +246,9 @@ namespace ExcelApiPoc.AddIn.Services
             JournalRow row,
             string resolutionText,
             DateTime? correctedDate,
-            int fiscalYear)
+            AccountingPeriod period)
         {
-            bool outsideFiscalYear = row.PostingDate.Year != fiscalYear;
+            bool outsideFiscalYear = !period.Contains(row.PostingDate);
             bool hasResolution = !string.IsNullOrWhiteSpace(resolutionText);
 
             if (!outsideFiscalYear)
@@ -265,7 +267,7 @@ namespace ExcelApiPoc.AddIn.Services
                 throw new InvalidOperationException(
                     "Journal row " + row.SequenceNumber +
                     " has posting date " + row.PostingDate.ToString("yyyy-MM-dd") +
-                    " outside fiscal year " + fiscalYear +
+                    " outside accounting period " + period +
                     " and requires an explicit resolution.");
             }
 
@@ -309,12 +311,12 @@ namespace ExcelApiPoc.AddIn.Services
                             " requires CorrectedPostingDate when the resolution is '" +
                             JournalWorksheetWriter.ModifiedIncludedCaption + "'.");
                     }
-                    if (correctedDate.Value.Year != fiscalYear)
+                    if (!period.Contains(correctedDate.Value))
                     {
                         throw new InvalidOperationException(
                             "Journal row " + row.SequenceNumber +
                             " has corrected date " + correctedDate.Value.ToString("yyyy-MM-dd") +
-                            ", which is outside fiscal year " + fiscalYear + ".");
+                            ", which is outside accounting period " + period + ".");
                     }
                     break;
             }
@@ -395,17 +397,31 @@ namespace ExcelApiPoc.AddIn.Services
 
     internal sealed class WorkbookImportIdentity
     {
+        public AccountingPeriod Period { get; private set; }
         public string Ico { get; private set; }
         public int FiscalYear { get; private set; }
         public string AccountingFormat { get; private set; }
         public string SourceFileName { get; private set; }
 
+        private static DateTime? ReadBoundary(IDictionary<string, object> row, string name)
+        {
+            if (!row.ContainsKey(name)) return null; // Legacy workbook: calendar year, never infer from transaction min/max.
+            string value = AuditWorkbookTableReader.GetString(row, name);
+            if (DateTime.TryParseExact(value, "yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture,
+                System.Globalization.DateTimeStyles.None, out DateTime date)) return date;
+            throw new InvalidOperationException("Invalid workbook accounting-period metadata: " + name);
+        }
+
         public static WorkbookImportIdentity Read(Excel.Workbook workbook)
         {
             IDictionary<string, object> row =
                 AuditWorkbookTableReader.ReadRows(workbook, "__ImportSources").Single();
+            int year = AuditWorkbookTableReader.GetInt32(row, "SelectedFiscalYear");
+            DateTime? start = ReadBoundary(row, "FiscalPeriodStart");
+            DateTime? end = ReadBoundary(row, "FiscalPeriodEnd");
             return new WorkbookImportIdentity
             {
+                Period = AccountingPeriod.Resolve(year, start, end),
                 Ico = AuditWorkbookTableReader.GetString(row, "Ico"),
                 FiscalYear = AuditWorkbookTableReader.GetInt32(row, "SelectedFiscalYear"),
                 AccountingFormat = AuditWorkbookTableReader.GetString(row, "AccountingFormat"),

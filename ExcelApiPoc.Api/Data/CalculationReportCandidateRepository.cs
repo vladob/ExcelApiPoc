@@ -42,11 +42,41 @@ public sealed class CalculationReportCandidateRepository
             ?? false);
     }
 
+    public async Task<string> DescribePeriodAsync(string ico, CalculationPeriod period, CancellationToken cancellationToken)
+    {
+        const string sql = """
+            SELECT DISTINCT fs.PeriodFrom, fs.PeriodTo
+            FROM [RegisterUZ].[Registry].[AccountingEntity] ae
+            JOIN [RegisterUZ].[Reporting].[FinancialStatement] fs ON fs.RegisterUzEntityId = ae.RegisterUzEntityId
+            WHERE ae.Ico = @Ico AND ae.IsDeleted = 0 AND fs.IsDeleted = 0
+            ORDER BY fs.PeriodTo DESC, fs.PeriodFrom DESC;
+            """;
+        await using var connection = new SqlConnection(_connectionString);
+        await connection.OpenAsync(cancellationToken);
+        await using var command = new SqlCommand(sql, connection);
+        command.Parameters.Add("@Ico", SqlDbType.VarChar, 20).Value = ico;
+        var known = new List<string>();
+        bool exact = false;
+        await using var reader = await command.ExecuteReaderAsync(cancellationToken);
+        while (await reader.ReadAsync(cancellationToken))
+        {
+            string from = reader.IsDBNull(0) ? "?" : reader.GetString(0);
+            string to = reader.IsDBNull(1) ? "?" : reader.GetString(1);
+            exact |= from == period.FromMonth && to == period.ToMonth;
+            if (known.Count < 8) known.Add(from + " to " + to);
+        }
+        return exact
+            ? "An exact-period statement exists in the local RegisterUZ database, but no report passed the public/ordinary/data/template-mapping filters. Review the period candidate diagnostic SQL."
+            : "No exact-period statement exists in the local RegisterUZ database. Check registry synchronization and filing availability. Known periods: " +
+                (known.Count == 0 ? "none." : string.Join(", ", known) + ".") + " No other period was substituted.";
+    }
+
     public async Task<IReadOnlyList<CalculationReportCandidate>> GetAsync(
         string ico,
         int fiscalYear,
-        CancellationToken cancellationToken)
+        CancellationToken cancellationToken, DateTime? periodStart = null, DateTime? periodEnd = null)
     {
+        var period = CalculationPeriod.Resolve(fiscalYear, periodStart, periodEnd);
         const string sql = """
             SELECT
                 c.[RegisterUzEntityId],
@@ -111,8 +141,8 @@ public sealed class CalculationReportCandidateRepository
                         WHERE t.[RegisterUzFinancialReportId] = c.[RegisterUzFinancialReportId]
                     )
                     THEN 1 ELSE 0 END) AS [ContentMatchesFirstCandidate]
-            FROM [Accounts].[GetCalculationReportCandidates]
-                 (@Ico, @FiscalYear) AS c
+            FROM [Accounts].[GetCalculationReportCandidatesForPeriod]
+                 (@Ico, @PeriodFrom, @PeriodTo) AS c
             INNER JOIN [RegisterUZ].[Reporting].[FinancialStatement] AS fs
                 ON fs.[RegisterUzStatementId] = c.[RegisterUzStatementId]
             INNER JOIN [RegisterUZ].[Reporting].[FinancialReport] AS fr
@@ -120,7 +150,7 @@ public sealed class CalculationReportCandidateRepository
             CROSS APPLY
             (
                 SELECT TOP (1) r.[RegisterUzFinancialReportId], r.[CurrencyCode]
-                FROM [Accounts].[GetCalculationReportCandidates](@Ico, @FiscalYear) AS firstCandidate
+                FROM [Accounts].[GetCalculationReportCandidatesForPeriod](@Ico, @PeriodFrom, @PeriodTo) AS firstCandidate
                 JOIN [RegisterUZ].[Reporting].[FinancialReport] AS r
                     ON r.[RegisterUzFinancialReportId] = firstCandidate.[RegisterUzFinancialReportId]
                 ORDER BY firstCandidate.[RegisterUzFinancialReportId]
@@ -134,7 +164,8 @@ public sealed class CalculationReportCandidateRepository
 
         await using var command = new SqlCommand(sql, connection);
         command.Parameters.Add("@Ico", SqlDbType.VarChar, 20).Value = ico;
-        command.Parameters.Add("@FiscalYear", SqlDbType.Int).Value = fiscalYear;
+        command.Parameters.Add("@PeriodFrom", SqlDbType.Char, 7).Value = period.FromMonth;
+        command.Parameters.Add("@PeriodTo", SqlDbType.Char, 7).Value = period.ToMonth;
 
         var candidates = new List<CalculationReportCandidate>();
 

@@ -303,6 +303,8 @@ app.MapGet(
     async (
         string ico,
         int fiscalYear,
+        DateTime? periodStart,
+        DateTime? periodEnd,
         AuditCalculationPackageService service,
         CancellationToken cancellationToken) =>
     {
@@ -327,7 +329,7 @@ app.MapGet(
                 await service.GetAsync(
                     normalizedIco,
                     fiscalYear,
-                    cancellationToken);
+                    cancellationToken, periodStart, periodEnd);
 
             if (package is null)
             {
@@ -339,6 +341,10 @@ app.MapGet(
             }
 
             return Results.Ok(package);
+        }
+        catch (ArgumentException exception)
+        {
+            return Results.BadRequest(new { message = exception.Message });
         }
         catch (CalculationPackageSelectionException exception)
         {

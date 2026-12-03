@@ -22,6 +22,7 @@
     <Compile Include="../ExcelApiPoc.AddIn/Models/MultiYearBalanceSheet.cs" Link="AddIn/Models/MultiYearBalanceSheet.cs" />
     <Compile Include="../ExcelApiPoc.AddIn/Services/MultiYearBalanceSheetBuilder.cs" Link="AddIn/Services/MultiYearBalanceSheetBuilder.cs" />
     <Compile Include="../ExcelApiPoc.AddIn/Services/PerformanceMaterialityResolver.cs" Link="AddIn/Services/PerformanceMaterialityResolver.cs" />
+    <Compile Include="../ExcelApiPoc.AddIn/Services/RegisterUzFinancialReportSelector.cs" Link="AddIn/Services/RegisterUzFinancialReportSelector.cs" />
     <Using Include="Xunit" />
   </ItemGroup>
 </Project>

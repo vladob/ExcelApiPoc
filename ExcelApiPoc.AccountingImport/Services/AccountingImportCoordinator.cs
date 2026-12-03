@@ -52,6 +52,7 @@ namespace ExcelApiPoc.AccountingImport.Services
         public AccountingImportPackage Import(AccountingImportRequest request)
         {
             ValidateRequest(request);
+            AccountingPeriod.Resolve(request.ExpectedFiscalYear, request.PeriodStart, request.PeriodEnd);
 
             IReadOnlyList<string> journalFilePaths = ResolveJournalFilePaths(request);
             JournalImport journal = ImportJournal(request, journalFilePaths);
@@ -177,7 +178,8 @@ namespace ExcelApiPoc.AccountingImport.Services
                 var part = Import(new AccountingImportRequest
                 {
                     AccountingFormat = request.AccountingFormat, JournalFilePath = path,
-                    ExpectedIco = request.ExpectedIco, ExpectedFiscalYear = request.ExpectedFiscalYear
+                    ExpectedIco = request.ExpectedIco, ExpectedFiscalYear = request.ExpectedFiscalYear,
+                    PeriodStart = request.PeriodStart, PeriodEnd = request.PeriodEnd
                 }).Journal;
                 JournalImportCapacity.EnsureCanAppend(result.Rows.Count, part.Rows.Count, part.SourceFileName);
                 result.TechnicalType = result.TechnicalType == null ? part.TechnicalType :
@@ -322,8 +324,7 @@ namespace ExcelApiPoc.AccountingImport.Services
                 request.ExpectedFiscalYear);
 
             JournalDateExceptionService.Apply(
-                journal,
-                request.ExpectedFiscalYear);
+                journal, request.ExpectedFiscalYear, request.PeriodStart, request.PeriodEnd);
         }
 
         private static void ReconcileJournalFileNameMetadata(

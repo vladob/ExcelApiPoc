@@ -8,6 +8,8 @@ public sealed record AuditCalculationPackageV1
     public required DateTimeOffset GeneratedAtUtc { get; init; }
     public required string Ico { get; init; }
     public required int FiscalYear { get; init; }
+    public DateTime PeriodStart { get; init; }
+    public DateTime PeriodEnd { get; init; }
     public required long RegisterUzEntityId { get; init; }
     public string? EntityName { get; init; }
     public string? LegalFormCode { get; init; }
