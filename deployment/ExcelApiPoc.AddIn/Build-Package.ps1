@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.2.0",
+    [string]$Version = "1.3.0",
     [string]$RepositoryRoot = (Resolve-Path (Join-Path $PSScriptRoot "..\..")),
     [string]$OutputDirectory = (Join-Path $PSScriptRoot "artifacts")
 )
@@ -20,6 +20,14 @@ if ($assemblyInfo -notmatch '\[assembly: AssemblyFileVersion\("(\d+\.\d+\.\d+)\.
     throw "Package version '$Version' must match the add-in AssemblyFileVersion in '$assemblyInfoPath'."
 }
 
+$installerSource = Get-Content -LiteralPath (Join-Path $PSScriptRoot "Install.ps1") -Raw
+if ($installerSource -notmatch '\[string\]\$Version = "([^"]+)"' -or $Matches[1] -ne $Version) {
+    throw "Install.ps1 default version must match package version '$Version'."
+}
+if (-not (Test-Path -LiteralPath (Join-Path $PSScriptRoot "RELEASE-$Version.md"))) {
+    throw "Release notes for version '$Version' are missing."
+}
+
 $sourceCommit = (& git -C $RepositoryRoot rev-parse HEAD).Trim()
 if ($LASTEXITCODE -ne 0 -or [string]::IsNullOrWhiteSpace($sourceCommit)) {
     throw "Unable to determine the source Git commit."
@@ -36,6 +44,7 @@ if (-not (Test-Path -LiteralPath $vswherePath)) {
 
 $msbuildPath = & $vswherePath `
     -latest `
+    -products '*' `
     -requires Microsoft.Component.MSBuild `
     -find "MSBuild\**\Bin\MSBuild.exe" |
     Select-Object -First 1
@@ -102,7 +111,8 @@ $packageFiles = @(
     "Uninstall.ps1",
     "Uninstall.cmd",
     "README.txt",
-    "RELEASE-1.2.0.md"
+    "INSTALL-SK.md",
+    "RELEASE-$Version.md"
 )
 foreach ($packageFile in $packageFiles) {
     Copy-Item `
