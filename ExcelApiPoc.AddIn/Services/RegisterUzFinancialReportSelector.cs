@@ -7,6 +7,20 @@ namespace ExcelApiPoc.AddIn.Services
 {
     internal static class RegisterUzFinancialReportSelector
     {
+        public static RegisterUzFinancialReportSelection SelectForCalculation(
+            AccountingEntityPackageEnvelope envelope, AuditCalculationPackageSelectionResponse selection,
+            int fiscalYear, DateTime? periodStart = null, DateTime? periodEnd = null)
+        {
+            if (selection.IsTemplateOnly)
+            {
+                selection.ValidateTemplateEvidence(ExcelApiPoc.AccountingImport.Models.AccountingPeriod.Resolve(
+                    fiscalYear, periodStart, periodEnd).Start);
+                return null;
+            }
+            return Select(envelope, fiscalYear, selection.FinancialStatementId.Value, selection.FinancialReportId.Value,
+                selection.RegisterUzTemplateId, periodStart, periodEnd);
+        }
+
         public static RegisterUzFinancialReportSelection Select(
             AccountingEntityPackageEnvelope envelope,
             int fiscalYear,

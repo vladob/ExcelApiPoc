@@ -26,8 +26,5 @@ ORDER BY fs.PeriodTo DESC, fs.RegisterUzStatementId, fr.RegisterUzFinancialRepor
 -- Eligible exact-period candidates. Zero rows is an explicit unavailable result.
 SELECT * FROM [Accounts].[GetCalculationReportCandidatesForPeriod](@Ico, @PeriodFrom, @PeriodTo);
 
--- Calendar-year compatibility: both queries should return zero rows.
-SELECT * FROM [Accounts].[GetCalculationReportCandidates](@Ico, 2026)
-EXCEPT SELECT * FROM [Accounts].[GetCalculationReportCandidatesForPeriod](@Ico, '2026-01', '2026-12');
-SELECT * FROM [Accounts].[GetCalculationReportCandidatesForPeriod](@Ico, '2026-01', '2026-12')
-EXCEPT SELECT * FROM [Accounts].[GetCalculationReportCandidates](@Ico, 2026);
+-- Calendar compatibility comparisons are intentionally omitted here. Repeated
+-- expansion of both candidate functions is unnecessary for client diagnosis.

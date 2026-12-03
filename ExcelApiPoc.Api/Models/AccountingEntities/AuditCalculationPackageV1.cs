@@ -13,8 +13,14 @@ public sealed record AuditCalculationPackageV1
     public required long RegisterUzEntityId { get; init; }
     public string? EntityName { get; init; }
     public string? LegalFormCode { get; init; }
-    public required long FinancialStatementId { get; init; }
-    public required long FinancialReportId { get; init; }
+    public long? FinancialStatementId { get; init; }
+    public long? FinancialReportId { get; init; }
+    public string SelectionSource { get; init; } = "ExactPeriodFiling";
+    public string? SelectionNotice { get; init; }
+    public long? TemplateEvidenceStatementId { get; init; }
+    public long? TemplateEvidenceReportId { get; init; }
+    public string? TemplateEvidencePeriodFrom { get; init; }
+    public string? TemplateEvidencePeriodTo { get; init; }
     public required int RegisterUzTemplateId { get; init; }
     public required AuditTemplatePackageV2 CalculationPackage { get; init; }
 }

@@ -32,7 +32,7 @@ namespace ExcelApiPoc.AddIn.Services
             string relativePath =
                 $"api/v1/accounting-entities/" +
                 $"{Uri.EscapeDataString(normalizedIco)}/calculation-package" +
-                $"?fiscalYear={fiscalYear}&periodStart={period.Start:yyyy-MM-dd}&periodEnd={period.End:yyyy-MM-dd}";
+                $"?fiscalYear={fiscalYear}&periodStart={period.Start:yyyy-MM-dd}&periodEnd={period.End:yyyy-MM-dd}&allowPriorPeriodTemplate=true";
 
             using (HttpResponseMessage response = HttpClient
                 .GetAsync(SettingsService.BuildApiUri(relativePath))
@@ -61,6 +61,7 @@ namespace ExcelApiPoc.AddIn.Services
                 if ((custom || selection.PeriodStart.HasValue || selection.PeriodEnd.HasValue) &&
                     (selection.PeriodStart?.Date != period.Start || selection.PeriodEnd?.Date != period.End))
                     throw new InvalidOperationException("The calculation API did not confirm the requested accounting period. Deploy the period-aware API and SQL migration.");
+                selection.ValidateTemplateEvidence(period.Start);
                 return selection;
             }
         }
@@ -76,7 +77,7 @@ namespace ExcelApiPoc.AddIn.Services
                     "The API returned an empty calculation-package selection.");
             }
 
-            if (selection.ContractVersion != ContractVersion)
+            if (selection.ContractVersion != ContractVersion && selection.ContractVersion != 2)
             {
                 throw new InvalidOperationException(
                     $"Unsupported calculation-package selection contract " +
@@ -100,8 +101,13 @@ namespace ExcelApiPoc.AddIn.Services
                     $"{expectedFiscalYear}, but received {selection.FiscalYear}.");
             }
 
-            if (selection.FinancialReportId <= 0 ||
-                selection.RegisterUzTemplateId <= 0)
+            if (selection.RegisterUzTemplateId <= 0 ||
+                (!selection.IsTemplateOnly && (!(selection.FinancialReportId > 0) || !(selection.FinancialStatementId > 0))) ||
+                (selection.ContractVersion == 2 && !selection.IsTemplateOnly) ||
+                (selection.IsTemplateOnly && (selection.FinancialReportId.HasValue || selection.FinancialStatementId.HasValue ||
+                    !(selection.TemplateEvidenceReportId > 0) || !(selection.TemplateEvidenceStatementId > 0) ||
+                    string.IsNullOrWhiteSpace(selection.TemplateEvidencePeriodFrom) ||
+                    string.IsNullOrWhiteSpace(selection.TemplateEvidencePeriodTo) || string.IsNullOrWhiteSpace(selection.SelectionNotice))))
             {
                 throw new InvalidOperationException(
                     "The calculation-package selection does not identify " +

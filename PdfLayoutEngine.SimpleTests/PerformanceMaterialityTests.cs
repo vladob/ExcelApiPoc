@@ -34,6 +34,31 @@ public sealed class PerformanceMaterialityTests
         Assert.Throws<InvalidOperationException>(() => RegisterUzFinancialReportSelector.Select(package, 2026, 2, 200, 22));
     }
 
+    [Fact]
+    public void HistoricalTemplateNeverBecomesCurrentOfficialReference()
+    {
+        var prior = Statement(2025, id: 2);
+        prior.Statement.PeriodFrom = "2024-10";
+        prior.Statement.PeriodTo = "2025-09";
+        var selection = new AuditCalculationPackageSelectionResponse {
+            ContractVersion = 2, SelectionSource = "PriorPeriodTemplate", RegisterUzTemplateId = 22,
+            TemplateEvidenceStatementId = 2, TemplateEvidenceReportId = 200,
+            TemplateEvidencePeriodFrom = "2024-10", TemplateEvidencePeriodTo = "2025-09"
+        };
+        var package = Package(prior);
+        Assert.Null(RegisterUzFinancialReportSelector.SelectForCalculation(package, selection, 2026,
+            new DateTime(2025,10,1), new DateTime(2026,9,30)));
+        Assert.Null(PerformanceMaterialityResolver.Resolve(package, Mappings, "Náklady", 2026,
+            periodStart: new DateTime(2025,10,1), periodEnd: new DateTime(2026,9,30)).Value);
+        Assert.Equal(300m, PerformanceMaterialityResolver.Resolve(package, Mappings, "Náklady", 2025,
+            periodStart: new DateTime(2024,10,1), periodEnd: new DateTime(2025,9,30)).Value);
+        selection.FinancialReportId = 200;
+        Assert.Throws<InvalidOperationException>(() => selection.ValidateTemplateEvidence(new DateTime(2025,10,1)));
+        selection.FinancialReportId = null;
+        selection.TemplateEvidencePeriodTo = "2026-09";
+        Assert.Throws<InvalidOperationException>(() => selection.ValidateTemplateEvidence(new DateTime(2025,10,1)));
+    }
+
     private static readonly SignificanceMapping[] Mappings = {
         new() { TableKey = "22_1", RowNumber = 8, Source = "Náklady" },
         new() { TableKey = "22_1", RowNumber = 12, Source = "Náklady " }

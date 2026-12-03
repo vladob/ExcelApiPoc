@@ -90,8 +90,10 @@ namespace ExcelApiPoc.AddIn.Services
                     generalLedgerImport);
 
                 PerformanceMaterialityWorksheetWriter.AddWorksheet(workbook, accountingEntityPackage,
-                    journalImport.FiscalYear, registerUzReportSelection.Statement.Statement.Id, journalImport.PeriodStart, journalImport.PeriodEnd);
+                    journalImport.FiscalYear, registerUzReportSelection?.Statement.Statement.Id, journalImport.PeriodStart, journalImport.PeriodEnd);
 
+                if (!string.IsNullOrWhiteSpace(reportContext.SelectionNotice))
+                    AddCalculationBasis(workbook, reportContext);
                 AuditWorkbookWorksheetLayout.Apply(workbook);
                 AuditWorkbookIdentity.Stamp(workbook);
                 AccountDetailSnapshot.Create(workbook);
@@ -110,6 +112,25 @@ namespace ExcelApiPoc.AddIn.Services
 
             JournalDateExceptionWarning.Show(journalImport);
             return workbook;
+        }
+
+        private static void AddCalculationBasis(Excel.Workbook workbook, AuditReportContext context)
+        {
+            var sheet = (Excel.Worksheet)workbook.Worksheets.Add(After: workbook.Worksheets[workbook.Worksheets.Count]);
+            sheet.Name = "Calculation Basis";
+            sheet.Range["A1"].Value2 = "Calculation template selection";
+            sheet.Range["A1"].Font.Bold = true;
+            sheet.Range["A3"].Value2 = "Status";
+            sheet.Range["B3"].Value2 = context.SelectionNotice;
+            sheet.Range["B3"].WrapText = true;
+            sheet.Range["B3"].RowHeight = 90;
+            sheet.Range["A4"].Value2 = "Template"; sheet.Range["B4"].Value2 = context.TemplateErpId;
+            sheet.Range["A5"].Value2 = "Evidence report"; sheet.Range["B5"].Value2 = context.TemplateEvidenceReportId;
+            sheet.Range["A6"].Value2 = "Evidence statement"; sheet.Range["B6"].Value2 = context.TemplateEvidenceStatementId;
+            sheet.Range["A7"].Value2 = "Evidence period";
+            sheet.Range["B7"].Value2 = context.TemplateEvidencePeriodFrom + " to " + context.TemplateEvidencePeriodTo;
+            sheet.Range["A8"].Value2 = "Official current-period comparison"; sheet.Range["B8"].Value2 = "Unavailable";
+            sheet.Range["A:A"].ColumnWidth = 38; sheet.Range["B:B"].ColumnWidth = 100;
         }
 
         public static Excel.Workbook CreateWithoutCalculation(

@@ -305,6 +305,9 @@ app.MapGet(
         int fiscalYear,
         DateTime? periodStart,
         DateTime? periodEnd,
+        bool? allowPriorPeriodTemplate,
+        HttpContext httpContext,
+        ILoggerFactory loggerFactory,
         AuditCalculationPackageService service,
         CancellationToken cancellationToken) =>
     {
@@ -329,7 +332,7 @@ app.MapGet(
                 await service.GetAsync(
                     normalizedIco,
                     fiscalYear,
-                    cancellationToken, periodStart, periodEnd);
+                    cancellationToken, periodStart, periodEnd, allowPriorPeriodTemplate == true);
 
             if (package is null)
             {
@@ -387,6 +390,19 @@ app.MapGet(
         catch (RegisterUzMultipleAccountingEntitiesException exception)
         {
             return Results.Conflict(new { message = exception.Message });
+        }
+        catch (Microsoft.Data.SqlClient.SqlException exception)
+        {
+            string traceId = httpContext.TraceIdentifier;
+            loggerFactory.CreateLogger("CalculationPackageLookup").LogError(exception,
+                "Calculation package database lookup failed for {Ico}, fiscal year {FiscalYear}, trace {TraceId}",
+                normalizedIco, fiscalYear, traceId);
+            bool resourceFailure = exception.Number is -2 or 701 or 8645 or 8651;
+            return Results.Json(new {
+                message = $"Calculation-package database lookup failed (SQL error {exception.Number}). " +
+                    $"Reference: {traceId}. See the API server log. No alternative period was substituted.",
+                code = "CALCULATION_DATABASE_FAILURE", traceId
+            }, statusCode: resourceFailure ? 503 : 500);
         }
     })
     .WithName("GetAuditCalculationPackageV1")

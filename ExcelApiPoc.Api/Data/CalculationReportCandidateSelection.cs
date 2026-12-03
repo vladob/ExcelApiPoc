@@ -22,6 +22,24 @@ public sealed class CalculationPackageSelectionException : Exception
 
 public static class CalculationReportCandidateSelection
 {
+    // Historical filings identify a template, never current-period official values.
+    public static CalculationReportCandidate SelectPriorTemplate(
+        IReadOnlyList<CalculationReportCandidate> candidates, string ico, int fiscalYear)
+    {
+        if (candidates.Count == 0)
+            return SelectExactlyOne(candidates, ico, fiscalYear);
+        if (candidates.Select(c => (c.PeriodFrom, c.PeriodTo, c.RegisterUzTemplateId,
+                c.AccountFrameworkId, c.FrameworkCode)).Distinct().Count() != 1)
+            throw new CalculationPackageSelectionException(CalculationPackageSelectionFailure.MultipleCalculationReports,
+                "The latest prior-period filings identify different templates, frameworks or periods. Explicit template selection is required.");
+        // Values and approval status need not agree to identify the same template.
+        // Choose a deterministic evidence ID; no amounts are read or reused.
+        if (candidates.Any(c => !c.CalculationImplemented))
+            throw new CalculationPackageSelectionException(CalculationPackageSelectionFailure.CalculationNotImplemented,
+                "The historical template is not approved for calculation.");
+        return candidates.OrderByDescending(c => c.SubmissionDate).ThenByDescending(c => c.FinancialReportId).First();
+    }
+
     public static CalculationReportCandidate SelectExactlyOne(
         IReadOnlyList<CalculationReportCandidate> candidates,
         string ico,

@@ -658,21 +658,23 @@ namespace ExcelApiPoc.AddIn.Forms
                     journalImport.FiscalYear == selectedFiscalYear;
 
                 RegisterUzFinancialReportSelection reportSelection =
-                    RegisterUzFinancialReportSelector.Select(
-                        accountingEntityEnvelope,
-                        selectedFiscalYear,
-                        calculationSelection.FinancialStatementId,
-                        calculationSelection.FinancialReportId,
-                        calculationSelection.RegisterUzTemplateId, journalImport.PeriodStart, journalImport.PeriodEnd);
+                    RegisterUzFinancialReportSelector.SelectForCalculation(
+                        accountingEntityEnvelope, calculationSelection,
+                        selectedFiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd);
 
                 var reportContext = new AuditReportContext
                     {
                         Ico = journalImport.Ico,
                         FiscalYear = selectedFiscalYear,
-                        TemplateErpId = reportSelection.TemplateErpId,
+                        TemplateErpId = calculationSelection.RegisterUzTemplateId,
                         FrameworkCode = framework.FrameworkCode,
-                        SelectionSource = "RegisterUZ",
-                        RegisterUzReportId = reportSelection.RegisterUzReportId.ToString(CultureInfo.InvariantCulture)
+                        SelectionSource = calculationSelection.IsTemplateOnly ? "PriorPeriodTemplate" : "RegisterUZ",
+                        SelectionNotice = calculationSelection.SelectionNotice,
+                        TemplateEvidenceStatementId = calculationSelection.TemplateEvidenceStatementId,
+                        TemplateEvidenceReportId = calculationSelection.TemplateEvidenceReportId,
+                        TemplateEvidencePeriodFrom = calculationSelection.TemplateEvidencePeriodFrom,
+                        TemplateEvidencePeriodTo = calculationSelection.TemplateEvidencePeriodTo,
+                        RegisterUzReportId = reportSelection?.RegisterUzReportId.ToString(CultureInfo.InvariantCulture)
                     };
 
                 AuditTemplatePackageLoadResult templatePackageLoad = AuditTemplatePackageService.Load(reportContext);
@@ -684,6 +686,8 @@ namespace ExcelApiPoc.AddIn.Forms
                 bool templateFromCache = string.Equals(templatePackageLoad.Source, "Local cache", StringComparison.OrdinalIgnoreCase);
 
                 var message = new System.Text.StringBuilder();
+                if (!string.IsNullOrWhiteSpace(calculationSelection.SelectionNotice))
+                    message.AppendLine(calculationSelection.SelectionNotice);
 
                 foreach (var report in new[] { journalImport.ImportReport, generalLedgerImport?.ImportReport, accountingFrameworkImport?.ImportReport })
                 {
