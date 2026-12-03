@@ -133,18 +133,25 @@ public sealed class CalculationReportCandidateRepository
         var candidates = new List<CalculationReportCandidate>();
         await using var reader = await command.ExecuteReaderAsync(token);
         while (await reader.ReadAsync(token))
-            candidates.Add(new CalculationReportCandidate {
+            candidates.Add(ReadPriorTemplateCandidate(reader));
+        return candidates;
+    }
+
+    // RegisterUZ uses bigint template IDs; the local template contract uses int.
+    // Checked conversion preserves the source type and refuses truncation.
+    internal static CalculationReportCandidate ReadPriorTemplateCandidate(IDataRecord reader)
+    {
+        return new CalculationReportCandidate {
                 RegisterUzEntityId = reader.GetInt64(0), Ico = reader.GetString(1),
                 EntityName = reader.IsDBNull(2) ? null : reader.GetString(2),
                 LegalFormCode = reader.IsDBNull(3) ? null : reader.GetString(3),
                 FinancialStatementId = reader.GetInt64(4), ApprovalDate = reader.IsDBNull(5) ? null : reader.GetDateTime(5),
-                FinancialReportId = reader.GetInt64(6), RegisterUzTemplateId = reader.GetInt32(7),
+                FinancialReportId = reader.GetInt64(6), RegisterUzTemplateId = checked((int)reader.GetInt64(7)),
                 TemplateId = reader.GetInt32(8), AccountFrameworkId = reader.GetInt32(9),
                 FrameworkCode = reader.GetString(10), CalculationImplemented = reader.GetBoolean(11),
                 SubmissionDate = reader.IsDBNull(12) ? null : reader.GetDateTime(12),
                 PeriodFrom = reader.GetString(13), PeriodTo = reader.GetString(14)
-            });
-        return candidates;
+        };
     }
 
     private static void AddPeriodParameters(SqlCommand command, string ico, CalculationPeriod period)
