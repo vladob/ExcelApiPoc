@@ -245,14 +245,27 @@ namespace ExcelApiPoc.AddIn.Services
 
         private static void DeleteWorkbookNameIfPresent(Excel.Workbook workbook, string name)
         {
-            try
+            // Names.Item throws when the name is absent. This method runs once
+            // per option group, so a debugger breaking on thrown COM exceptions
+            // repeatedly stopped here during normal first-time creation.
+            Excel.Name existing = null;
+            foreach (Excel.Name candidate in workbook.Names)
             {
-                workbook.Names.Item(name, Type.Missing, Type.Missing).Delete();
+                // Match only the workbook-scoped name; worksheet-local names
+                // include their sheet qualifier and must remain untouched.
+                if (string.Equals(candidate.Name, name, StringComparison.OrdinalIgnoreCase))
+                {
+                    existing = candidate;
+                    break;
+                }
             }
-            catch
-            {
-                // Name is absent.
-            }
+
+            if (existing == null)
+                return;
+
+            // Delete after enumeration. A genuine deletion failure must surface
+            // instead of being silently treated as a missing name.
+            existing.Delete();
         }
     }
 }
