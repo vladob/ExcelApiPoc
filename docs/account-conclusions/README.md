@@ -10,7 +10,7 @@ Based on add-in 1.3.0, commit 67324a2. Assembly/package versions are unchanged.
 4. From the active audit workbook, click **Export account conclusions**. Select the legacy workbook. Selection outside the source folder is rejected before opening the destination.
 5. Review the destination and save it. Save any edits to the source as well.
 
-The target must have an actual Excel table named `AuditAccountConclusions`, with columns `AccountCode`, `Conclusion`, `SourceWorkbook`, `SourceWorksheet`, `SourceCell`, and `SourceLink`. AccountName and other columns are preserved. Account codes are matched as three digits, allowing numeric 13 to match text 013. Missing accounts and duplicate codes stop the export before any writes; add missing codes to the target table and retry.
+The target must have an actual Excel table named `AuditAccountConclusions`, with columns `AccountCode`, `Conclusion`, `SourceWorkbook`, `SourceWorksheet`, `SourceCell`, and `SourceLink`. AccountName and other columns are preserved. Account codes are matched as three digits, allowing numeric 13 to match text 013. Missing destination accounts are skipped and listed in the informational completion message; matching accounts are still transferred. No rows are added. Duplicate destination codes stop the export before any writes. Counts of transferred and blank conclusions include matched accounts only.
 
 Every source account must have exactly one conclusion label below its AccountDetail table. Blank conclusions overwrite the matching destination text with blank. Target accounts absent from the source are unchanged. Hyperlinks use the source filename and escaped worksheet/cell reference; keep both workbooks together when moving them. Export copies current cell values; it does not create external formula links or automatically save either workbook.
 
@@ -28,8 +28,10 @@ If the destination is not open, it is opened without updating links, with progra
 - Verify long multiline text and text beginning with `=` remain literal text.
 - Re-export after editing, and after clearing a conclusion: matching text updates/clears without duplicates.
 - Select a file outside the source directory or source itself: rejected without writing.
-- Missing table/header/account, duplicate account, missing/duplicate Zaver label, source Excel error, read-only/protected target: no cell writes.
+- Missing table/header, duplicate account, missing/duplicate Zaver label, source Excel error, read-only/protected target: no cell writes.
 - Follow a link with spaces/apostrophes in the sheet name, with source open and closed. Move both files to another folder and repeat.
 - Save/reopen both files and verify links and the legacy XLOOKUP results. Existing 38 legacy broken formulas are outside this change.
 
 Automated compilation and desktop Excel execution were not available in the Linux editing environment. Static checks do not replace these acceptance checks.
+
+- Missing destination accounts: matching accounts transfer; missing codes are listed as information. Test a mix, no missing accounts, and all accounts missing (zero transfers).

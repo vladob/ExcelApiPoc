@@ -84,8 +84,7 @@ namespace ExcelApiPoc.AddIn.Services
                 rows.Add(code, i);
             }
             string[] missing = conclusions.Where(x => !rows.ContainsKey(x.Account)).Select(x => x.Account).ToArray();
-            if (missing.Length != 0)
-                throw new InvalidOperationException("Add these account codes to AuditAccountConclusions first: " + string.Join(", ", missing));
+            var matched = conclusions.Where(x => rows.ContainsKey(x.Account)).ToList();
 
             // Validate everything before changing cells. Leave the destination open for review and save.
             bool oldEvents = app.EnableEvents;
@@ -94,7 +93,7 @@ namespace ExcelApiPoc.AddIn.Services
             {
                 app.EnableEvents = false;
                 app.AutoCorrect.AutoFillFormulasInLists = false;
-                foreach (Conclusion value in conclusions)
+                foreach (Conclusion value in matched)
                 {
                     int row = rows[value.Account];
                     Write(table, row, columns["Conclusion"], value.Text);
@@ -116,8 +115,9 @@ namespace ExcelApiPoc.AddIn.Services
             finally { app.EnableEvents = oldEvents; app.AutoCorrect.AutoFillFormulasInLists = oldAutoFill; }
             target.Activate();
             ((Excel.Worksheet)table.Parent).Activate();
-            MessageBox.Show(conclusions.Count + " account conclusion(s) transferred, including " + conclusions.Count(x => string.IsNullOrWhiteSpace(x.Text))
-                + " blank conclusion(s). Other accounts were unchanged. Review and save the destination workbook. Save the source workbook too if you edited its conclusions.",
+            MessageBox.Show(matched.Count + " account conclusion(s) transferred, including " + matched.Count(x => string.IsNullOrWhiteSpace(x.Text))
+                + " blank conclusion(s). Other accounts were unchanged. Review and save the destination workbook. Save the source workbook too if you edited its conclusions."
+                + (missing.Length == 0 ? string.Empty : "\n\nSkipped accounts missing from AuditAccountConclusions (" + missing.Length + "): " + string.Join(", ", missing)),
                 "Account conclusions", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
