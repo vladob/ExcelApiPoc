@@ -135,7 +135,10 @@ namespace ExcelApiPoc.AddIn.Services
                     int found = 0;
                     for (int row = start; row <= end; row++)
                     {
-                        string label = Convert.ToString(((Excel.Range)sheet.Cells[row, 1]).Value2, CultureInfo.InvariantCulture).Trim();
+                        // Value2 is dynamic. Cast to object so a blank cell uses the null-safe
+                        // Convert.ToString(object, provider) overload rather than string.Trim on null.
+                        object labelValue = ((Excel.Range)sheet.Cells[row, 1]).Value2;
+                        string label = (Convert.ToString(labelValue, CultureInfo.InvariantCulture) ?? string.Empty).Trim();
                         if (!string.Equals(label, "Zaver", StringComparison.OrdinalIgnoreCase)
                             && !string.Equals(label, "Záver", StringComparison.OrdinalIgnoreCase)) continue;
                         if (found != 0) throw new InvalidOperationException("Multiple Zaver rows on sheet " + sheet.Name);
