@@ -1,6 +1,6 @@
-# Inštalácia doplnku ExcelApiPoc 1.3.0
+# Inštalácia doplnku ExcelApiPoc 1.3.1
 
-Pokyny pre audítora. Inštalačný balík: ExcelApiPoc.AddIn-1.3.0-x64.zip. Doplnok sa inštaluje pre aktuálne prihláseného používateľa Windows.
+Pokyny pre audítora. Inštalačný balík: ExcelApiPoc.AddIn-1.3.1-x64.zip. Doplnok sa inštaluje pre aktuálne prihláseného používateľa Windows.
 
 ## Pred inštaláciou
 
@@ -18,13 +18,13 @@ Správca musí vopred nasadiť zodpovedajúcu verziu API a databázové zmeny. I
 
 4. Spustite Excel a skontrolujte, či sa zobrazuje karta API PoC.
 
-5. Otvorte Settings (Nastavenia). Overte, že zobrazená verzia je 1.3.0 a adresa API zodpovedá údajom od správcu. Spustite Test connection (Test pripojenia). Existujúce nastavenia sa pri aktualizácii zachovajú.
+5. Otvorte Settings (Nastavenia). Overte, že zobrazená verzia je 1.3.1 a adresa API zodpovedá údajom od správcu. Spustite Test connection (Test pripojenia). Existujúce nastavenia sa pri aktualizácii zachovajú.
 
 6. Vytvorte skúšobný auditný zošit. Potom Excel zatvorte a znovu otvorte, aby ste overili aj opätovné načítanie doplnku.
 
 ## Čo sa nainštaluje
 
-Doplnok sa uloží do %LOCALAPPDATA%\ExcelApiPoc\AddIn\1.3.0. Existujúce nastavenia a lokálne uložené údaje API sa zachovajú. Prevodník ConvertToIfoSoft_v3.xlsm je samostatný zošit; tento inštalátor ho nenainštaluje ani neupraví.
+Doplnok sa uloží do %LOCALAPPDATA%\ExcelApiPoc\AddIn\1.3.1. Existujúce nastavenia a lokálne uložené údaje API sa zachovajú. Prevodník ConvertToIfoSoft_v3.xlsm je samostatný zošit; tento inštalátor ho nenainštaluje ani neupraví.
 
 ## Návrat k predchádzajúcej verzii alebo odinštalovanie
 
@@ -59,3 +59,14 @@ V Accounting Journal overte počet záznamov, rozsah dátumov a ich zahrnutie do
 Zošit uložte, zatvorte a znovu otvorte. Spustite Recalculate General Ledger from Accounting Journal a overte, že bez zmeny údajov zostali výsledky rovnaké. Nový zošit uchováva vlastné obdobie aj pre prepočet. Starší zošit bez týchto údajov používa kalendárny rok; pri nesprávnom pôvodnom importe vytvorte nový zošit zo zdrojových súborov.
 
 Ak sa objaví chyba, pošlite správcovi presné znenie alebo podrobnosti chyby, verziu doplnku, IČO, zvolené obdobie a názvy vstupných súborov. Pôvodné zdrojové súbory ponechajte nezmenené.
+
+## Prenos záverov účtov do pracovného zošita audítora
+
+1. Kliknite na Create missing account sheets. Nové účtové listy obsahujú za štyrmi hodnotiacimi riadkami riadok Zaver v stĺpci A. Záver zapíšte do stĺpca D. V starších účtových listoch doplňte tento riadok ručne; podporovaný je aj názov Záver.
+2. Auditný zošit uložte. Pripravený pracovný zošit audítora s tabuľkou AuditAccountConclusions musí byť v tom istom priečinku. Tento zošit sa distribuuje samostatne a inštalátor ho nemení.
+3. V aktívnom auditnom zošite kliknite na Export account conclusions a vyberte pracovný zošit audítora. Pred prvým uložením auditného zošita je tlačidlo neaktívne.
+4. Závery a odkazy sa prenesú podľa čísla účtu. Účty, ktoré v cieľovej tabuľke chýbajú, sa preskočia a uvedú v informačnej správe. Nové riadky sa automaticky nepridávajú. Prázdny zdrojový záver vymaže zodpovedajúci cieľový text. Ostatné účty zostanú nezmenené.
+5. Skontrolujte a uložte oba zošity. Prenos ich automaticky neukladá. V tabuľke použite Otvoriť zdroj; v pripravených pracovných listoch použite šípku ↗ vedľa záveru. Odkaz vedie na zdrojovú bunku záveru.
+6. Pri presúvaní zachovajte oba zošity v spoločnom priečinku. Po premenovaní zdrojového zošita zopakujte export, aby sa odkazy aktualizovali.
+
+Aktualizácia z funkčnej verzie 1.3.0 na 1.3.1 nevyžaduje nové zmeny API ani databázy. Po inštalácii overte verziu 1.3.1 v Settings a skúšobný prenos vrátane otvorenia odkazu.
