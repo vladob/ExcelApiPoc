@@ -34,6 +34,7 @@ namespace ExcelApiPoc.AddIn
             <button id='buttonCreateAuditWorkbook' label='Create Audit Workbook' size='large' imageMso='FileNew' onAction='OnCreateAuditWorkbook'/>
             <button id='buttonSettings' label='Settings' size='large' imageMso='ApplicationOptionsDialog' onAction='OnSettings'/>
             <button id='buttonCreateAccountDetails' label='Create missing account sheets' size='large' imageMso='TableInsert' onAction='OnCreateAccountDetails' getEnabled='GetRecalculateGeneralLedgerEnabled'/>
+            <button id='buttonExportConclusions' label='Export account conclusions' size='large' imageMso='ExportExcel' onAction='OnExportConclusions' getEnabled='GetExportConclusionsEnabled'/>
             <button id='buttonRefreshNavigation' label='Refresh navigation' size='large' imageMso='RefreshAll' onAction='OnRefreshNavigation' getEnabled='GetRecalculateGeneralLedgerEnabled'/>
         </group>
         <group id='groupAnalysis' label='Analysis'>
@@ -151,6 +152,7 @@ namespace ExcelApiPoc.AddIn
 
         private void OnWorkbookAfterSave(Excel.Workbook workbook, bool success)
         {
+            InvalidateAuditControls();
             if (success && AuditWorkbookIdentity.IsAuditWorkbook(workbook))
                 AuditNavigationWorksheet.UpdateWorkbookFileName(workbook);
         }
@@ -171,11 +173,28 @@ namespace ExcelApiPoc.AddIn
 
         private void InvalidateAuditControls()
         {
+            _ribbon?.InvalidateControl("buttonExportConclusions");
             _ribbon?.InvalidateControl("buttonCreateAccountDetails");
             _ribbon?.InvalidateControl("buttonRefreshNavigation");
             _ribbon?.InvalidateControl(RecalculateGeneralLedgerControlId);
             _ribbon?.InvalidateControl(RecalculateAuditReportControlId);
             _ribbon?.InvalidateControl(OpenRegisterUzReportControlId);
+        }
+
+        public bool GetExportConclusionsEnabled(IRibbonControl control)
+        {
+            try { return AccountConclusionExporter.CanExport(((Excel.Application)ExcelDnaUtil.Application).ActiveWorkbook); }
+            catch { return false; }
+        }
+
+        public void OnExportConclusions(IRibbonControl control)
+        {
+            try { AccountConclusionExporter.Export(((Excel.Application)ExcelDnaUtil.Application).ActiveWorkbook); }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Account conclusions", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
+            finally { InvalidateAuditControls(); }
         }
 
         public void OnSettings(IRibbonControl control)

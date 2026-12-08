@@ -192,6 +192,10 @@ namespace ExcelApiPoc.AddIn.Services
                     }
                     textRow++;
                 }
+                ((Excel.Range)sheet.Cells[textRow, 1]).Value2 = "Zaver";
+                ((Excel.Range)sheet.Cells[textRow, 1]).Font.Bold = true;
+                ((Excel.Range)sheet.Cells[textRow, 4]).NumberFormat = "@";
+                ((Excel.Range)sheet.Cells[textRow, 4]).WrapText = true;
                 ((Excel.Range)sheet.Columns[4]).ColumnWidth = 75;
                 step = "setting the print area";
                 sheet.PageSetup.Orientation = Excel.XlPageOrientation.xlLandscape;
