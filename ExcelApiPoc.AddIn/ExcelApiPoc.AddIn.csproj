@@ -240,6 +240,7 @@
     <Compile Include="Models\RegisterUzReportListRow.cs" />
     <Compile Include="PocRibbon.cs" />
     <Compile Include="Services\AccountConclusionExporter.cs" />
+    <Compile Include="Services\AccountConclusionUpgrade.cs" />
     <Compile Include="Services\AccountConclusionIndex.cs" />
     <Compile Include="Services\AccountConclusionTransfer.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />

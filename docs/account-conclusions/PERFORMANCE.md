@@ -6,7 +6,7 @@ This feature builds on 1.3.1. The released version number is unchanged while the
 
 `Create missing account sheets` rebuilds `AuditAccountConclusionSources` on the very-hidden `_AccountConclusions` worksheet. It includes existing account sheets, and does not change any existing conclusion value or formula. If an older sheet has no Zaver/Záver label, a blank row is inserted immediately after `Správnosť určenia obdobia`; other content shifts rather than being overwritten. Ambiguous labels or protected sheets stop index preparation.
 
-Export builds the index automatically when absent. Subsequent exports read it in bulk. After manually adding, deleting or restructuring account sheets, run Create missing account sheets to rebuild it. A deleted/broken named reference stops export before destination writes. The reserved index worksheet is identified by a version marker; unrelated content is not overwritten.
+Export offers a backed-up workbook upgrade when the index is absent; it proceeds only after approval. See [UPGRADE.md](UPGRADE.md). Subsequent exports read it in bulk. After manually adding, deleting or restructuring account sheets, run Create missing account sheets to rebuild it. A deleted/broken named reference stops export before destination writes. The reserved index worksheet is identified by a version marker; unrelated content is not overwritten.
 
 Each conclusion cell in column D receives a worksheet-scoped `_AuditConclusion` name. A unique workbook-scoped `_AuditConclusion_013` (etc.) points to the same cell for the index formulas. Excel adjusts these references when rows are inserted. The visible Zaver label in column A is not the link destination.
 
@@ -50,7 +50,7 @@ Unit coverage in AccountConclusionTransferTests checks account normalization, Ex
 
 The exporter, index, range helpers and existing Excel application-state scope compile against .NET Framework 4.8 and Microsoft.Office.Interop.Excel 16.0.18925.20022 in an isolated compile project. Only workbook identity detection was stubbed for that compilation; it is unchanged in the repository. This is not a full packed-XLL build.
 
-All 12 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
+All 14 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
 
 ## Automatic formula repair
 

@@ -1,3 +1,5 @@
+> Workbook preparation during export, confirmation, backups and acceptance tests: [UPGRADE.md](UPGRADE.md).
+
 > For the indexed export performance update and migration behavior, see [PERFORMANCE.md](PERFORMANCE.md). The notes below describe the initial 1.3.1 export.
 
 # Account conclusion export

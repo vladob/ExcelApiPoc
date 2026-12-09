@@ -5,6 +5,26 @@ namespace ExcelApiPoc.AccountingImport.Tests;
 public class AccountConclusionTransferTests
 {
     [Fact]
+    public void LegacyLookupUsesTheSelectedAccountAndNormalizesBothSides()
+    {
+        Assert.Equal("=IF(A65=\"\",\"\",XLOOKUP(RIGHT(\"000\"&A65,3),RIGHT(\"000\"&AuditAccountConclusions[AccountCode],3),AuditAccountConclusions[Conclusion]&\"\",\"\",0))",
+            AccountConclusionTransfer.ConclusionFormula(65));
+    }
+
+    [Fact]
+    public void LegacyLinkEscapesSheetNamesAndRequiresAllLinkComponents()
+    {
+        string formula = AccountConclusionTransfer.LinkFormula(45);
+        Assert.StartsWith("=IF(OR(A45=\"\",", formula);
+        Assert.Contains("[SourceWorkbook]", formula);
+        Assert.Contains("[SourceWorksheet]", formula);
+        Assert.Contains("[SourceCell]", formula);
+        Assert.Contains(",\"'\",\"''\")", formula);
+        Assert.EndsWith(",\"↗\"))", formula);
+        Assert.DoesNotContain("A65", formula);
+    }
+
+    [Fact]
     public void DetectsOldRepeatedAccountFormulasAndPartialCorruption()
     {
         var data = (object[,])Array.CreateInstance(typeof(object), new[] { 2, 4 }, new[] { 1, 1 });

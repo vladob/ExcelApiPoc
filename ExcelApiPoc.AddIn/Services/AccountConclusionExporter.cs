@@ -46,26 +46,12 @@ namespace ExcelApiPoc.AddIn.Services
             Excel.Workbook target = null;
             Excel.Worksheet targetSheet = null;
             bool writing = false;
+            AccountConclusionUpgrade.Plan upgrade = null;
             try
             {
                 using (new ExcelApplicationStateScope(app))
                 using (new AccountConclusionCalculationScope(app))
                 {
-                    Excel.ListObject index = AccountConclusionIndex.Find(source);
-                    if (index == null)
-                    {
-                        AccountConclusionIndex.Rebuild(source);
-                        index = AccountConclusionIndex.Find(source);
-                    }
-                    AccountConclusionIndex.EnsureFormulas(index);
-                    timing.Mark("Prepare/repair index");
-                    // Refresh dirty precedents too, including conclusions entered as formulas in manual mode.
-                    app.Calculate();
-                    timing.Mark("Calculate source dependencies (open workbooks)");
-                    var conclusions = AccountConclusionIndex.Read(source, index);
-                    if (conclusions.Count == 0) throw new InvalidOperationException("No account conclusions found. Create account sheets first.");
-                    timing.Mark("Calculate/read source");
-
                     foreach (Excel.Workbook candidate in app.Workbooks)
                         if (string.Equals(candidate.FullName, destination, StringComparison.OrdinalIgnoreCase)) target = candidate;
                     if (target == null)
@@ -81,6 +67,25 @@ namespace ExcelApiPoc.AddIn.Services
                     }
                     timing.Mark("Open destination");
                     if (target.ReadOnly) throw new InvalidOperationException("The destination workbook is read-only.");
+                    upgrade = AccountConclusionUpgrade.Inspect(source, target);
+                    timing.Mark("Check workbook compatibility");
+                    if (!upgrade.ApproveAndApply(timing.Pause, timing.Resume)) return;
+                    timing.Mark("Upgrade workbooks");
+                    Excel.ListObject index = AccountConclusionIndex.Find(source);
+                    if (index == null)
+                    {
+                        AccountConclusionIndex.Rebuild(source);
+                        index = AccountConclusionIndex.Find(source);
+                    }
+                    AccountConclusionIndex.EnsureFormulas(index);
+                    timing.Mark("Prepare/repair index");
+                    // Refresh dirty precedents too, including conclusions entered as formulas in manual mode.
+                    app.Calculate();
+                    timing.Mark("Calculate source dependencies (open workbooks)");
+                    var conclusions = AccountConclusionIndex.Read(source, index);
+                    if (conclusions.Count == 0) throw new InvalidOperationException("No account conclusions found. Create account sheets first.");
+                    timing.Mark("Calculate/read source");
+
                     Excel.ListObject table = FindTarget(target);
                     if (table == null) throw new InvalidOperationException("The destination must contain an Excel table named AuditAccountConclusions.");
                     targetSheet = (Excel.Worksheet)table.Parent;
@@ -136,6 +141,7 @@ namespace ExcelApiPoc.AddIn.Services
                     timing.Mark("Update hyperlinks");
                     // Excel resolves cross-sheet dependencies in one dirty calculation pass.
                     // This includes other open workbooks, and is measured explicitly.
+                    AccountConclusionUpgrade.RecordSuccessfulExport(upgrade);
                     if (matched.Count > 0) app.Calculate();
                     timing.Mark("Calculate destination dependencies (open workbooks)");
                 }
@@ -144,18 +150,19 @@ namespace ExcelApiPoc.AddIn.Services
             catch (Exception exception)
             {
                 timing.Mark("Stopped");
-                throw new InvalidOperationException((writing ? "Export stopped; the destination may contain partial changes. Review it before saving. " : "Export stopped before destination writes. ")
-                    + exception.Message + "\n\n" + timing, exception);
+                throw new InvalidOperationException(((writing || upgrade?.Changed == true) ? "Export stopped; one or both workbooks may contain partial changes. Review them before saving. " : "Export stopped before destination writes. ")
+                    + exception.Message + "\n\n" + (upgrade?.Report ?? "") + "\n\n" + timing, exception);
             }
             target.Activate();
             targetSheet.Activate();
             MessageBox.Show(matched.Count + " account conclusion(s) transferred, including " + matched.Count(x => string.IsNullOrWhiteSpace(x.Text))
                 + " blank conclusion(s). Other accounts were unchanged. Save both workbooks to retain the source index and links."
                 + (missing.Length == 0 ? "" : "\n\nSkipped accounts missing from AuditAccountConclusions (" + missing.Length + "): " + string.Join(", ", missing))
+                + (string.IsNullOrEmpty(upgrade?.Report) ? "" : "\n\nWorkbook preparation:\n" + upgrade.Report)
                 + "\n\n" + timing, "Account conclusions", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private static Excel.ListObject FindTarget(Excel.Workbook workbook)
+        internal static Excel.ListObject FindTarget(Excel.Workbook workbook)
         {
             Excel.Worksheet preferred = AccountConclusionIndex.FindWorksheet(workbook, "ZaveryUctov");
             if (preferred != null)
@@ -173,13 +180,15 @@ namespace ExcelApiPoc.AddIn.Services
             private readonly Stopwatch watch = Stopwatch.StartNew();
             private readonly List<string> stages = new List<string>();
             private double previous;
+            internal void Pause() => watch.Stop();
+            internal void Resume() => watch.Start();
             internal void Mark(string name)
             {
                 double now = watch.Elapsed.TotalSeconds;
                 stages.Add(name + ": " + (now - previous).ToString("0.000") + " s");
                 previous = now;
             }
-            public override string ToString() => "Timings (excluding file selection):\n" + string.Join("\n", stages)
+            public override string ToString() => "Timings (excluding file selection and upgrade confirmation):\n" + string.Join("\n", stages)
                 + "\nTotal: " + previous.ToString("0.000") + " s";
         }
 

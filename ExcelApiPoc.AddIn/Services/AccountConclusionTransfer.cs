@@ -24,6 +24,14 @@ namespace ExcelApiPoc.AddIn.Services
             return true;
         }
 
+        internal static string ConclusionFormula(int row) => "=IF(A" + row + "=\"\",\"\"," + Lookup(row, "Conclusion") + ")";
+        private static string Lookup(int row, string column) => "XLOOKUP(RIGHT(\"000\"&A" + row + ",3),RIGHT(\"000\"&AuditAccountConclusions[AccountCode],3),AuditAccountConclusions[" + column + "]&\"\",\"\",0)";
+        internal static string LinkFormula(int row)
+        {
+            string book = Lookup(row, "SourceWorkbook"), sheet = Lookup(row, "SourceWorksheet"), cell = Lookup(row, "SourceCell");
+            return "=IF(OR(A" + row + "=\"\"," + book + "=\"\"," + sheet + "=\"\"," + cell + "=\"\"),\"\",HYPERLINK(" + book + "&\"#'\"&SUBSTITUTE(" + sheet + ",\"'\",\"''\")&\"'!\"&" + cell + ",\"↗\"))";
+        }
+
         internal static string Normalize(object value)
         {
             string code = (Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty).Trim();
