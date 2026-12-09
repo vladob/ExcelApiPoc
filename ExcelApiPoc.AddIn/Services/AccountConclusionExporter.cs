@@ -1,8 +1,9 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
+using System.Diagnostics;
 using System.IO;
 using System.Linq;
+using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Excel = Microsoft.Office.Interop.Excel;
 
@@ -10,11 +11,6 @@ namespace ExcelApiPoc.AddIn.Services
 {
     internal static class AccountConclusionExporter
     {
-        private sealed class Conclusion
-        {
-            public string Account, Text, Sheet, Cell;
-        }
-
         public static bool CanExport(Excel.Workbook workbook)
         {
             return workbook != null && AuditWorkbookIdentity.IsAuditWorkbook(workbook)
@@ -24,8 +20,7 @@ namespace ExcelApiPoc.AddIn.Services
         public static void Export(Excel.Workbook source)
         {
             if (!CanExport(source)) throw new InvalidOperationException("Save the audit workbook to a local or network folder first.");
-            var conclusions = Read(source);
-            if (conclusions.Count == 0) throw new InvalidOperationException("No account conclusions found. Create account sheets with a Zaver row first.");
+            // User time in the picker is excluded from all operation timings.
             string folder = Path.GetFullPath(source.Path);
             string destination;
             using (var picker = new OpenFileDialog
@@ -33,9 +28,7 @@ namespace ExcelApiPoc.AddIn.Services
                 Title = "Select the legacy workbook in the audit workbook folder",
                 InitialDirectory = folder,
                 Filter = "Excel workbooks|*.xlsm;*.xlsx;*.xlsb;*.xls",
-                CheckFileExists = true,
-                Multiselect = false,
-                RestoreDirectory = true
+                CheckFileExists = true, Multiselect = false, RestoreDirectory = true
             })
             {
                 if (picker.ShowDialog() != DialogResult.OK) return;
@@ -46,127 +39,150 @@ namespace ExcelApiPoc.AddIn.Services
             if (string.Equals(destination, Path.GetFullPath(source.FullName), StringComparison.OrdinalIgnoreCase))
                 throw new InvalidOperationException("Select the legacy workbook, not the source audit workbook.");
 
+            var timing = new Timings();
             Excel.Application app = source.Application;
+            List<AccountConclusion> matched = null;
+            string[] missing = null;
             Excel.Workbook target = null;
-            foreach (Excel.Workbook candidate in app.Workbooks)
-                if (string.Equals(candidate.FullName, destination, StringComparison.OrdinalIgnoreCase)) target = candidate;
-            if (target == null)
-            {
-                // Late binding avoids a separate Office-core PIA dependency.
-                dynamic automation = app;
-                int security = (int)automation.AutomationSecurity;
-                bool events = app.EnableEvents;
-                try
-                {
-                    automation.AutomationSecurity = 3; // msoAutomationSecurityForceDisable
-                    app.EnableEvents = false;
-                    target = app.Workbooks.Open(destination, UpdateLinks: 0, ReadOnly: false);
-                }
-                finally { automation.AutomationSecurity = security; app.EnableEvents = events; }
-            }
-            if (target.ReadOnly) throw new InvalidOperationException("The destination workbook is read-only.");
-            Excel.ListObject table = null;
-            foreach (Excel.Worksheet sheet in target.Worksheets)
-                foreach (Excel.ListObject item in sheet.ListObjects)
-                    if (string.Equals(item.Name, "AuditAccountConclusions", StringComparison.OrdinalIgnoreCase)) table = item;
-            if (table == null) throw new InvalidOperationException("The destination must contain an Excel table named AuditAccountConclusions.");
-            if (((Excel.Worksheet)table.Parent).ProtectContents)
-                throw new InvalidOperationException("Unprotect the conclusions worksheet before exporting.");
-            var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
-            foreach (Excel.ListColumn column in table.ListColumns) columns.Add(column.Name, column.Index);
-            foreach (string name in new[] { "AccountCode", "Conclusion", "SourceWorkbook", "SourceWorksheet", "SourceCell", "SourceLink" })
-                if (!columns.ContainsKey(name)) throw new InvalidOperationException("Missing destination column: " + name);
-            var rows = new Dictionary<string, int>(StringComparer.Ordinal);
-            for (int i = 1; i <= table.ListRows.Count; i++)
-            {
-                string code = Normalize(((Excel.Range)table.DataBodyRange.Cells[i, columns["AccountCode"]]).Value2);
-                if (rows.ContainsKey(code)) throw new InvalidOperationException("Duplicate destination account: " + code);
-                rows.Add(code, i);
-            }
-            string[] missing = conclusions.Where(x => !rows.ContainsKey(x.Account)).Select(x => x.Account).ToArray();
-            var matched = conclusions.Where(x => rows.ContainsKey(x.Account)).ToList();
-
-            // Validate everything before changing cells. Leave the destination open for review and save.
-            bool oldEvents = app.EnableEvents;
-            bool oldAutoFill = app.AutoCorrect.AutoFillFormulasInLists;
+            Excel.Worksheet targetSheet = null;
+            bool writing = false;
             try
             {
-                app.EnableEvents = false;
-                app.AutoCorrect.AutoFillFormulasInLists = false;
-                foreach (Conclusion value in matched)
+                using (new ExcelApplicationStateScope(app))
+                using (new AccountConclusionCalculationScope(app))
                 {
-                    int row = rows[value.Account];
-                    Write(table, row, columns["Conclusion"], value.Text);
-                    Write(table, row, columns["SourceWorkbook"], source.Name);
-                    Write(table, row, columns["SourceWorksheet"], value.Sheet);
-                    Write(table, row, columns["SourceCell"], value.Cell);
-                    Excel.Range link = (Excel.Range)table.DataBodyRange.Cells[row, columns["SourceLink"]];
-                    link.Hyperlinks.Delete();
-                    link.ClearContents();
-                    ((Excel.Worksheet)table.Parent).Hyperlinks.Add(link, source.Name,
-                        "'" + value.Sheet.Replace("'", "''") + "'!" + value.Cell,
-                        TextToDisplay: "Otvoriť zdroj");
+                    Excel.ListObject index = AccountConclusionIndex.Find(source);
+                    if (index == null)
+                    {
+                        AccountConclusionIndex.Rebuild(source);
+                        index = AccountConclusionIndex.Find(source);
+                    }
+                    timing.Mark("Prepare index");
+                    // Refresh dirty precedents too, including conclusions entered as formulas in manual mode.
+                    app.Calculate();
+                    timing.Mark("Calculate source dependencies (open workbooks)");
+                    var conclusions = AccountConclusionIndex.Read(source, index);
+                    if (conclusions.Count == 0) throw new InvalidOperationException("No account conclusions found. Create account sheets first.");
+                    timing.Mark("Calculate/read source");
+
+                    foreach (Excel.Workbook candidate in app.Workbooks)
+                        if (string.Equals(candidate.FullName, destination, StringComparison.OrdinalIgnoreCase)) target = candidate;
+                    if (target == null)
+                    {
+                        dynamic automation = app;
+                        int security = (int)automation.AutomationSecurity;
+                        try
+                        {
+                            automation.AutomationSecurity = 3; // msoAutomationSecurityForceDisable
+                            target = app.Workbooks.Open(destination, UpdateLinks: 0, ReadOnly: false);
+                        }
+                        finally { automation.AutomationSecurity = security; }
+                    }
+                    timing.Mark("Open destination");
+                    if (target.ReadOnly) throw new InvalidOperationException("The destination workbook is read-only.");
+                    Excel.ListObject table = FindTarget(target);
+                    if (table == null) throw new InvalidOperationException("The destination must contain an Excel table named AuditAccountConclusions.");
+                    targetSheet = (Excel.Worksheet)table.Parent;
+                    if (targetSheet.ProtectContents) throw new InvalidOperationException("Unprotect the conclusions worksheet before exporting.");
+                    var columns = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
+                    foreach (Excel.ListColumn column in table.ListColumns) columns.Add(column.Name, column.Index);
+                    foreach (string name in new[] { "AccountCode", "Conclusion", "SourceWorkbook", "SourceWorksheet", "SourceCell", "SourceLink" })
+                        if (!columns.ContainsKey(name)) throw new InvalidOperationException("Missing destination column: " + name);
+                    var rows = new Dictionary<string, int>(StringComparer.Ordinal);
+                    int count = table.ListRows.Count;
+                    object codes = table.ListColumns[columns["AccountCode"]].DataBodyRange?.Value2;
+                    for (int i = 1; i <= count; i++)
+                    {
+                        string code = AccountConclusionTransfer.Normalize(AccountConclusionTransfer.ValueAt(codes, i, 1));
+                        if (rows.ContainsKey(code)) throw new InvalidOperationException("Duplicate destination account: " + code);
+                        rows.Add(code, i);
+                    }
+                    missing = conclusions.Where(x => !rows.ContainsKey(x.Account)).Select(x => x.Account).ToArray();
+                    matched = conclusions.Where(x => rows.ContainsKey(x.Account)).ToList();
+                    var byRow = matched.ToDictionary(x => rows[x.Account]);
+                    timing.Mark("Find/validate/match destination");
+
+                    writing = matched.Count > 0;
+                    Excel.Range body = table.DataBodyRange;
+                    string sourceFile = source.Name;
+                    foreach (int[] run in AccountConclusionTransfer.Runs(byRow.Keys))
+                    {
+                        int length = run[1] - run[0] + 1;
+                        foreach (string field in new[] { "Conclusion", "SourceWorkbook", "SourceWorksheet", "SourceCell" })
+                        {
+                            var data = new object[length, 1];
+                            for (int i = 0; i < length; i++)
+                            {
+                                AccountConclusion value = byRow[run[0] + i];
+                                data[i, 0] = field == "Conclusion" ? value.Text : field == "SourceWorkbook" ? sourceFile
+                                    : field == "SourceWorksheet" ? value.Sheet : value.Cell;
+                            }
+                            Excel.Range range = targetSheet.Range[body.Cells[run[0], columns[field]], body.Cells[run[1], columns[field]]];
+                            range.NumberFormat = "@";
+                            range.Value2 = data;
+                        }
+                    }
+                    timing.Mark("Write values");
+                    foreach (var pair in byRow)
+                    {
+                        Excel.Range link = (Excel.Range)body.Cells[pair.Key, columns["SourceLink"]];
+                        link.Hyperlinks.Delete();
+                        link.ClearContents();
+                        targetSheet.Hyperlinks.Add(link, sourceFile,
+                            "'" + pair.Value.Sheet.Replace("'", "''") + "'!" + pair.Value.Cell,
+                            TextToDisplay: "Otvoriť zdroj");
+                    }
+                    timing.Mark("Update hyperlinks");
+                    // Excel resolves cross-sheet dependencies in one dirty calculation pass.
+                    // This includes other open workbooks, and is measured explicitly.
+                    if (matched.Count > 0) app.Calculate();
+                    timing.Mark("Calculate destination dependencies (open workbooks)");
                 }
+                timing.Mark("Restore Excel settings");
             }
             catch (Exception exception)
             {
-                throw new InvalidOperationException("Export stopped and the destination may contain partial changes. Review it before saving. " + exception.Message, exception);
+                timing.Mark("Stopped");
+                throw new InvalidOperationException((writing ? "Export stopped; the destination may contain partial changes. Review it before saving. " : "Export stopped before destination writes. ")
+                    + exception.Message + "\n\n" + timing, exception);
             }
-            finally { app.EnableEvents = oldEvents; app.AutoCorrect.AutoFillFormulasInLists = oldAutoFill; }
             target.Activate();
-            ((Excel.Worksheet)table.Parent).Activate();
+            targetSheet.Activate();
             MessageBox.Show(matched.Count + " account conclusion(s) transferred, including " + matched.Count(x => string.IsNullOrWhiteSpace(x.Text))
-                + " blank conclusion(s). Other accounts were unchanged. Review and save the destination workbook. Save the source workbook too if you edited its conclusions."
-                + (missing.Length == 0 ? string.Empty : "\n\nSkipped accounts missing from AuditAccountConclusions (" + missing.Length + "): " + string.Join(", ", missing)),
-                "Account conclusions", MessageBoxButtons.OK, MessageBoxIcon.Information);
+                + " blank conclusion(s). Other accounts were unchanged. Save both workbooks to retain the source index and links."
+                + (missing.Length == 0 ? "" : "\n\nSkipped accounts missing from AuditAccountConclusions (" + missing.Length + "): " + string.Join(", ", missing))
+                + "\n\n" + timing, "Account conclusions", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
 
-        private static List<Conclusion> Read(Excel.Workbook source)
+        private static Excel.ListObject FindTarget(Excel.Workbook workbook)
         {
-            var result = new List<Conclusion>();
-            foreach (Excel.Worksheet sheet in source.Worksheets)
+            Excel.Worksheet preferred = null;
+            try { preferred = (Excel.Worksheet)workbook.Worksheets["ZaveryUctov"]; }
+            catch (COMException) { }
+            if (preferred != null)
+                foreach (Excel.ListObject item in preferred.ListObjects)
+                    if (string.Equals(item.Name, "AuditAccountConclusions", StringComparison.OrdinalIgnoreCase)) return item;
+            // Preserve compatibility with a destination whose worksheet was renamed.
+            foreach (Excel.Worksheet sheet in workbook.Worksheets)
+                foreach (Excel.ListObject item in sheet.ListObjects)
+                    if (string.Equals(item.Name, "AuditAccountConclusions", StringComparison.OrdinalIgnoreCase)) return item;
+            return null;
+        }
+
+        private sealed class Timings
+        {
+            private readonly Stopwatch watch = Stopwatch.StartNew();
+            private readonly List<string> stages = new List<string>();
+            private double previous;
+            internal void Mark(string name)
             {
-                foreach (Excel.ListObject table in sheet.ListObjects)
-                {
-                    if (!table.Name.StartsWith("AccountDetail_", StringComparison.OrdinalIgnoreCase)) continue;
-                    string account = Normalize(table.Name.Substring("AccountDetail_".Length));
-                    int start = table.Range.Row + table.Range.Rows.Count;
-                    int end = sheet.UsedRange.Row + sheet.UsedRange.Rows.Count - 1;
-                    int found = 0;
-                    for (int row = start; row <= end; row++)
-                    {
-                        // Value2 is dynamic. Cast to object so a blank cell uses the null-safe
-                        // Convert.ToString(object, provider) overload rather than string.Trim on null.
-                        object labelValue = ((Excel.Range)sheet.Cells[row, 1]).Value2;
-                        string label = (Convert.ToString(labelValue, CultureInfo.InvariantCulture) ?? string.Empty).Trim();
-                        if (!string.Equals(label, "Zaver", StringComparison.OrdinalIgnoreCase)
-                            && !string.Equals(label, "Záver", StringComparison.OrdinalIgnoreCase)) continue;
-                        if (found != 0) throw new InvalidOperationException("Multiple Zaver rows on sheet " + sheet.Name);
-                        found = row;
-                    }
-                    if (found == 0) throw new InvalidOperationException("Missing Zaver row on account sheet " + sheet.Name + ". Add the label in column A below the four assessment rows and enter the conclusion in column D.");
-                    object text = ((Excel.Range)sheet.Cells[found, 4]).Value2;
-                    if (text != null && source.Application.WorksheetFunction.IsError(text)) throw new InvalidOperationException("The conclusion contains an Excel error on sheet " + sheet.Name);
-                    if (result.Any(x => x.Account == account)) throw new InvalidOperationException("Duplicate source account " + account);
-                    result.Add(new Conclusion { Account = account, Text = Convert.ToString(text, CultureInfo.CurrentCulture), Sheet = sheet.Name, Cell = "D" + found });
-                }
+                double now = watch.Elapsed.TotalSeconds;
+                stages.Add(name + ": " + (now - previous).ToString("0.000") + " s");
+                previous = now;
             }
-            return result;
+            public override string ToString() => "Timings (excluding file selection):\n" + string.Join("\n", stages)
+                + "\nTotal: " + previous.ToString("0.000") + " s";
         }
 
-        private static string Normalize(object value)
-        {
-            string code = Convert.ToString(value, CultureInfo.InvariantCulture).Trim();
-            if (code.Length < 1 || code.Length > 3 || code.Any(c => c < '0' || c > '9'))
-                throw new InvalidOperationException("Invalid synthetic account code: " + code);
-            return code.PadLeft(3, '0');
-        }
-
-        private static void Write(Excel.ListObject table, int row, int column, string value)
-        {
-            Excel.Range cell = (Excel.Range)table.DataBodyRange.Cells[row, column];
-            cell.NumberFormat = "@";
-            cell.Value2 = value;
-        }
     }
 }

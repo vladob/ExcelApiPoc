@@ -66,6 +66,7 @@ namespace ExcelApiPoc.AddIn.Services
                         throw new InvalidOperationException("Account " + group.Key + ": " + exception.Message, exception);
                     }
                 }
+                AccountConclusionIndex.Rebuild(workbook);
             }
             finally
             {

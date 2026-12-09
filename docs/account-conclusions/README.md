@@ -1,3 +1,5 @@
+> For the indexed export performance update and migration behavior, see [PERFORMANCE.md](PERFORMANCE.md). The notes below describe the initial 1.3.1 export.
+
 # Account conclusion export
 
 Based on add-in 1.3.0, commit 67324a2. Assembly/package versions are unchanged.
