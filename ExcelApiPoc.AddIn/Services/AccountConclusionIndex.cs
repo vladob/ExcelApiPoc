@@ -105,7 +105,6 @@ namespace ExcelApiPoc.AddIn.Services
                     indexSheet.Name = SheetName;
                     ((Excel.Range)indexSheet.Cells[1, 1]).Value2 = Marker;
                 }
-                var data = new object[locations.Count, 4];
                 for (int i = 0; i < locations.Count; i++)
                 {
                     var location = locations[i];
@@ -126,10 +125,7 @@ namespace ExcelApiPoc.AddIn.Services
                     names.TryGetValue(name, out Excel.Name named);
                     if (named == null) workbook.Names.Add(Name: name, RefersTo: reference, Visible: false);
                     else named.RefersTo = reference;
-                    data[i, 0] = location.Item1;
-                    data[i, 1] = "=IF(" + name + "=\"\",\"\"," + name + ")";
-                    data[i, 2] = "=IFERROR(MID(CELL(\"filename\"," + name + "),FIND(\"]\",CELL(\"filename\"," + name + "))+1,31),\"\")";
-                    data[i, 3] = "=\"_AuditConclusion\"";
+
                 }
                 if (existing != null) existing.Delete();
                 indexSheet.Range["A3:D3"].Value2 = new object[,] { { "AccountCode", "Conclusion", "SourceWorksheet", "SourceCell" } };
@@ -141,10 +137,10 @@ namespace ExcelApiPoc.AddIn.Services
                 created.ListColumns[1].Range.NumberFormat = "@";
                 if (locations.Count > 0)
                 {
-                    created.DataBodyRange.Formula = data;
                     var accountValues = new object[locations.Count, 1];
                     for (int i = 0; i < locations.Count; i++) accountValues[i, 0] = locations[i].Item1;
                     created.ListColumns[1].DataBodyRange.Value2 = accountValues;
+                    EnsureFormulas(created);
                 }
                 else created.ListRows[1].Delete();
                 active?.Activate();
@@ -157,11 +153,33 @@ namespace ExcelApiPoc.AddIn.Services
             }
         }
 
+        internal static void EnsureFormulas(Excel.ListObject table)
+        {
+            Excel.Range body = table.DataBodyRange;
+            if (body == null) return;
+            int rows = body.Rows.Count;
+            if (AccountConclusionTransfer.IndexFormulasMatch((object)body.Formula, rows)) return;
+            Excel.Worksheet sheet = (Excel.Worksheet)table.Parent;
+            if (sheet.ProtectContents)
+                throw new InvalidOperationException("Unprotect the conclusion index worksheet to repair its formulas.");
+            // Repair only the internal index. Account cells and defined names are untouched.
+            // Uniform structured formulas are safe even when Excel fills calculated columns.
+            for (int column = 0; column < AccountConclusionTransfer.IndexFormulas.Length; column++)
+            {
+                Excel.Range target = table.ListColumns[column + 2].DataBodyRange;
+                target.NumberFormat = "General";
+                target.Formula = AccountConclusionTransfer.IndexFormulas[column];
+            }
+            if (!AccountConclusionTransfer.IndexFormulasMatch((object)body.Formula, rows))
+                throw new InvalidOperationException("Conclusion index formula verification failed. No conclusions were exported.");
+        }
+
         internal static List<AccountConclusion> Read(Excel.Workbook workbook, Excel.ListObject table)
         {
             var result = new List<AccountConclusion>();
             Excel.Range body = table.DataBodyRange;
             if (body == null) return result;
+            EnsureFormulas(table);
             // Calculate only the index, including when Excel was already in manual mode.
             body.Calculate();
             object values = body.Value2;

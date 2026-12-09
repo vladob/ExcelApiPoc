@@ -4,6 +4,25 @@ namespace ExcelApiPoc.AccountingImport.Tests;
 
 public class AccountConclusionTransferTests
 {
+    [Fact]
+    public void DetectsOldRepeatedAccountFormulasAndPartialCorruption()
+    {
+        var data = (object[,])Array.CreateInstance(typeof(object), new[] { 2, 4 }, new[] { 1, 1 });
+        data[1, 1] = "013";
+        data[2, 1] = "019";
+        for (int row = 1; row <= 2; row++)
+            for (int col = 2; col <= 4; col++)
+                data[row, col] = AccountConclusionTransfer.IndexFormulas[col - 2];
+        Assert.True(AccountConclusionTransfer.IndexFormulasMatch(data, 2));
+        data[2, 2] = "=IF(_AuditConclusion_013=\"\",\"\",_AuditConclusion_013)";
+        Assert.False(AccountConclusionTransfer.IndexFormulasMatch(data, 2));
+        data[2, 2] = AccountConclusionTransfer.IndexFormulas[0];
+        data[2, 3] = null!;
+        Assert.False(AccountConclusionTransfer.IndexFormulasMatch(data, 2));
+        Assert.Contains("[@AccountCode]", AccountConclusionTransfer.IndexFormulas[0]);
+        Assert.Contains("[@AccountCode]", AccountConclusionTransfer.IndexFormulas[1]);
+    }
+
     [Theory]
     [InlineData("013", "013")]
     [InlineData("13", "013")]

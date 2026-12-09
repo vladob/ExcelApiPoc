@@ -7,6 +7,23 @@ namespace ExcelApiPoc.AddIn.Services
 {
     internal static class AccountConclusionTransfer
     {
+        // A calculated column must use the current row, never a fixed account name.
+        internal static readonly string[] IndexFormulas =
+        {
+            "=IF(INDIRECT(\"_AuditConclusion_\"&[@AccountCode])=\"\",\"\",INDIRECT(\"_AuditConclusion_\"&[@AccountCode]))",
+            "=IFERROR(MID(CELL(\"filename\",INDIRECT(\"_AuditConclusion_\"&[@AccountCode])),FIND(\"]\",CELL(\"filename\",INDIRECT(\"_AuditConclusion_\"&[@AccountCode])))+1,31),\"\")",
+            "=\"_AuditConclusion\""
+        };
+
+        internal static bool IndexFormulasMatch(object formulas, int rows)
+        {
+            for (int row = 1; row <= rows; row++)
+                for (int column = 1; column <= IndexFormulas.Length; column++)
+                    if (!string.Equals(Convert.ToString(ValueAt(formulas, row, column + 1), CultureInfo.InvariantCulture),
+                        IndexFormulas[column - 1], StringComparison.OrdinalIgnoreCase)) return false;
+            return true;
+        }
+
         internal static string Normalize(object value)
         {
             string code = (Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty).Trim();

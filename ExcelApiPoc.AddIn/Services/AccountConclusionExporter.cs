@@ -57,7 +57,8 @@ namespace ExcelApiPoc.AddIn.Services
                         AccountConclusionIndex.Rebuild(source);
                         index = AccountConclusionIndex.Find(source);
                     }
-                    timing.Mark("Prepare index");
+                    AccountConclusionIndex.EnsureFormulas(index);
+                    timing.Mark("Prepare/repair index");
                     // Refresh dirty precedents too, including conclusions entered as formulas in manual mode.
                     app.Calculate();
                     timing.Mark("Calculate source dependencies (open workbooks)");

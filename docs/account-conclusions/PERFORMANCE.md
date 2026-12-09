@@ -17,7 +17,7 @@ Save the source after the initial index/name creation. Row insertions within the
 ## Export work and timings
 
 - File selection precedes processing; user selection time is excluded.
-- Prepare index (one-time migration for old workbooks).
+- Prepare/repair index (one-time migration plus formula validation).
 - Calculate source dependencies (dirty calculation across open workbooks, for correctness even in manual mode).
 - Calculate/read source (one index range read plus named-reference validation).
 - Open destination (zero file-open work when already open).
@@ -50,4 +50,12 @@ Unit coverage in AccountConclusionTransferTests checks account normalization, Ex
 
 The exporter, index, range helpers and existing Excel application-state scope compile against .NET Framework 4.8 and Microsoft.Office.Interop.Excel 16.0.18925.20022 in an isolated compile project. Only workbook identity detection was stubbed for that compilation; it is unchanged in the repository. This is not a full packed-XLL build.
 
-All 11 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
+All 12 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
+
+## Automatic formula repair
+
+Before export reads conclusions, it validates every index formula. Older tables whose rows all refer to account 013 are repaired in place: only the Conclusion, SourceWorksheet and SourceCell index columns are rewritten. Account-sheet text, formulas and names are not modified by this repair. The repaired formulas are read back and verified before any destination write.
+
+Calculated columns now use a uniform formula with `INDIRECT("_AuditConclusion_"&[@AccountCode])`. Each row resolves its own existing workbook name, retaining leading zeros and named-range row tracking. Excel can propagate the formula safely. INDIRECT is volatile; its use is limited to the small account index, not journal rows.
+
+Regression test in desktop Excel: use the existing faulty index, keep distinct conclusions for 013 and 019, and export directly without Create missing account sheets. Verify both exported texts, an intentionally blank conclusion, unchanged account-sheet formulas/text, and working links. Save/reopen the source and repeat. Also verify a freshly created index and a single-account workbook. The focused unit test detects repeated old formulas and partially corrupted metadata; live Excel calculated-column behavior still requires this Windows check.
