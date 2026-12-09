@@ -29,10 +29,16 @@ Use copies of both workbooks, including an old source and an original legacy wor
 
 ## Validation performed here
 
-The exporter, upgrade service, index and helpers compile against .NET Framework 4.8 and Excel interop with zero warnings/errors. Fourteen focused helper tests pass. A read-only XML check of the revised legacy workbook found the expected 79 sections on 16 sheets and 244 dropdown accounts. Desktop Excel COM operations, approval UI, SaveCopyAs and full packed-XLL build still require the Windows tests above.
+The exporter, upgrade service, index and helpers compile against .NET Framework 4.8 and Excel interop with zero warnings/errors. Nineteen focused helper tests pass. A read-only XML check of the revised legacy workbook found the expected 79 sections on 16 sheets and 244 dropdown accounts. Desktop Excel COM operations, approval UI, SaveCopyAs and full packed-XLL build still require the Windows tests above.
 
 ## Stručný návod pre audítora
 
 Pri kliknutí na **Export account conclusions** doplnok skontroluje pripravenosť oboch zošitov. Ak je potrebná aktualizácia, zobrazí dotknuté zošity a počet neprázdnych buniek, ktorých obsah nahradí vzorcami. Voľba **No** zruší export bez úprav obsahu. Voľba **Yes** vytvorí záložné kópie, vykoná aktualizáciu a pokračuje v exporte.
 
 Závery na účtových hárkoch zdrojového zošita zostávajú zachované. Pôvodné komentáre nahradené v cieľovom zošite zostávajú dostupné v záložnej kópii. Cesty k zálohám sa zobrazia vo výslednej správe. Po kontrole výsledku ulož oba zošity. Pri ďalšom exporte sa aktualizácia už nevyžaduje, pokiaľ kontrola nezistí chýbajúcu potrebnú štruktúru.
+
+## Empty destination rows
+
+Completely empty table rows are ignored during compatibility checks and export. Physical row numbers are retained, so text and links still reach the correct accounts across gaps. Rows with content or formulas but no AccountCode stop with a row-specific message; they are not silently dropped. Existing empty rows are left in place.
+
+New tables are populated as an ordinary range before table creation, avoiding placeholder-row creation/deletion. Existing tables are extended once and missing codes are written in bulk. Regression: repeat export with blank rows at the start, between accounts and at the end; verify matching text and hyperlinks, then save/reopen and repeat. Also verify a populated row without an account stops before writes. No dropdown selection is required to populate the account list.

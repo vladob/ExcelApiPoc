@@ -32,6 +32,32 @@ namespace ExcelApiPoc.AddIn.Services
             return "=IF(OR(A" + row + "=\"\"," + book + "=\"\"," + sheet + "=\"\"," + cell + "=\"\"),\"\",HYPERLINK(" + book + "&\"#'\"&SUBSTITUTE(" + sheet + ",\"'\",\"''\")&\"'!\"&" + cell + ",\"↗\"))";
         }
 
+        // Preserve physical table row indices when ignoring genuinely empty rows.
+        internal static Dictionary<string, int> DestinationRows(object values, object formulas, int rows, int columns, int keyColumn)
+        {
+            var result = new Dictionary<string, int>(StringComparer.Ordinal);
+            for (int row = 1; row <= rows; row++)
+            {
+                object value = ValueAt(values, row, keyColumn);
+                if (string.IsNullOrWhiteSpace(Convert.ToString(value, CultureInfo.InvariantCulture)))
+                {
+                    for (int column = 1; column <= columns; column++)
+                        if (!string.IsNullOrWhiteSpace(Convert.ToString(ValueAt(formulas, row, column), CultureInfo.InvariantCulture))
+                            || !string.IsNullOrWhiteSpace(Convert.ToString(ValueAt(values, row, column), CultureInfo.InvariantCulture)))
+                            throw new InvalidOperationException("AuditAccountConclusions table row " + row
+                                + " has content or a formula but no AccountCode. Enter its account code before exporting.");
+                    continue;
+                }
+                string code;
+                try { code = Normalize(value); }
+                catch (InvalidOperationException ex)
+                { throw new InvalidOperationException("AuditAccountConclusions table row " + row + ": " + ex.Message, ex); }
+                if (result.ContainsKey(code)) throw new InvalidOperationException("Duplicate destination account " + code + " at table row " + row);
+                result.Add(code, row);
+            }
+            return result;
+        }
+
         internal static string Normalize(object value)
         {
             string code = (Convert.ToString(value, CultureInfo.InvariantCulture) ?? string.Empty).Trim();

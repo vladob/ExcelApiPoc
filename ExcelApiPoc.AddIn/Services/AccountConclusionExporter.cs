@@ -94,15 +94,9 @@ namespace ExcelApiPoc.AddIn.Services
                     foreach (Excel.ListColumn column in table.ListColumns) columns.Add(column.Name, column.Index);
                     foreach (string name in new[] { "AccountCode", "Conclusion", "SourceWorkbook", "SourceWorksheet", "SourceCell", "SourceLink" })
                         if (!columns.ContainsKey(name)) throw new InvalidOperationException("Missing destination column: " + name);
-                    var rows = new Dictionary<string, int>(StringComparer.Ordinal);
-                    int count = table.ListRows.Count;
-                    object codes = table.ListColumns[columns["AccountCode"]].DataBodyRange?.Value2;
-                    for (int i = 1; i <= count; i++)
-                    {
-                        string code = AccountConclusionTransfer.Normalize(AccountConclusionTransfer.ValueAt(codes, i, 1));
-                        if (rows.ContainsKey(code)) throw new InvalidOperationException("Duplicate destination account: " + code);
-                        rows.Add(code, i);
-                    }
+                    var rows = AccountConclusionTransfer.DestinationRows(
+                        (object)table.DataBodyRange?.Value2, (object)table.DataBodyRange?.Formula,
+                        table.ListRows.Count, table.ListColumns.Count, columns["AccountCode"]);
                     missing = conclusions.Where(x => !rows.ContainsKey(x.Account)).Select(x => x.Account).ToArray();
                     matched = conclusions.Where(x => rows.ContainsKey(x.Account)).ToList();
                     var byRow = matched.ToDictionary(x => rows[x.Account]);

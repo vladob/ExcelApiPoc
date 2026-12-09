@@ -5,6 +5,51 @@ namespace ExcelApiPoc.AccountingImport.Tests;
 public class AccountConclusionTransferTests
 {
     [Fact]
+    public void DestinationBlankRowsDoNotShiftAccountMappings()
+    {
+        var values = (object[,])Array.CreateInstance(typeof(object), new[] { 5, 3 }, new[] { 1, 1 });
+        values[2, 1] = "012";
+        values[4, 1] = "019";
+        values[4, 2] = "Keep this conclusion";
+        var rows = AccountConclusionTransfer.DestinationRows(values, values, 5, 3, 1);
+        Assert.Equal(2, rows.Count);
+        Assert.Equal(2, rows["012"]);
+        Assert.Equal(4, rows["019"]);
+        var runs = AccountConclusionTransfer.Runs(rows.Values);
+        Assert.Equal(2, runs.Count); // The blank intervening row is never overwritten.
+        Assert.Equal("Keep this conclusion", values[4, 2]);
+    }
+
+    [Theory]
+    [InlineData("Orphan conclusion")]
+    [InlineData("=\"\"")]
+    public void DestinationMissingCodeWithContentOrFormulaIsNotSilentlySkipped(string content)
+    {
+        var values = new object[,] { { "", "" } };
+        var formulas = new object[,] { { "", content } };
+        var error = Assert.Throws<InvalidOperationException>(() =>
+            AccountConclusionTransfer.DestinationRows(values, formulas, 1, 2, 1));
+        Assert.Contains("table row 1", error.Message);
+        Assert.Contains("no AccountCode", error.Message);
+    }
+
+    [Fact]
+    public void DestinationDuplicateCodesAcrossBlankRowsStillFail()
+    {
+        var data = new object[,] { { "019", "" }, { "", "" }, { 19d, "" } };
+        Assert.Throws<InvalidOperationException>(() => AccountConclusionTransfer.DestinationRows(data, data, 3, 2, 1));
+    }
+
+    [Fact]
+    public void DestinationEmptyTableAndSingleBlankRowAreValid()
+    {
+        Assert.Empty(AccountConclusionTransfer.DestinationRows(null!, null!, 0, 7, 1));
+        Assert.Empty(AccountConclusionTransfer.DestinationRows(null!, null!, 1, 1, 1));
+        var data = new object[,] { { "", "013" } };
+        Assert.Equal(1, AccountConclusionTransfer.DestinationRows(data, data, 1, 2, 2)["013"]);
+    }
+
+    [Fact]
     public void LegacyLookupUsesTheSelectedAccountAndNormalizesBothSides()
     {
         Assert.Equal("=IF(A65=\"\",\"\",XLOOKUP(RIGHT(\"000\"&A65,3),RIGHT(\"000\"&AuditAccountConclusions[AccountCode],3),AuditAccountConclusions[Conclusion]&\"\",\"\",0))",

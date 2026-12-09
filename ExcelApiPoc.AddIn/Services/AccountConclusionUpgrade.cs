@@ -136,22 +136,35 @@ namespace ExcelApiPoc.AddIn.Services
                     var headers = new object[1, Headers.Length];
                     for (int i = 0; i < Headers.Length; i++) headers[0, i] = Headers[i];
                     sheet.Range["A1:G1"].Value2 = headers;
-                    Table = sheet.ListObjects.Add(Excel.XlListObjectSourceType.xlSrcRange, sheet.Range["A1:G2"], Type.Missing, Excel.XlYesNoGuess.xlYes, Type.Missing);
+                    // Populate the ordinary range first; never create/delete a placeholder ListRow.
+                    var initialCodes = new object[Accounts.Count, 1];
+                    int initialRow = 0;
+                    foreach (string account in Accounts) initialCodes[initialRow++, 0] = account;
+                    Excel.Range initialRange = sheet.Range["A2:A" + (Accounts.Count + 1)];
+                    initialRange.NumberFormat = "@";
+                    initialRange.Value2 = initialCodes;
+                    Table = sheet.ListObjects.Add(Excel.XlListObjectSourceType.xlSrcRange, sheet.Range["A1:G" + (Accounts.Count + 1)], Type.Missing, Excel.XlYesNoGuess.xlYes, Type.Missing);
                     Table.Name = "AuditAccountConclusions";
-                    Table.ListRows[1].Delete();
                 }
                 foreach (string header in Headers)
                     if (!Table.ListColumns.Cast<Excel.ListColumn>().Any(c => c.Name == header)) Table.ListColumns.Add().Name = header;
                 var existing = ReadCodes(Table);
-                foreach (string code in Accounts.Where(x => !existing.Contains(x)))
+                string[] missing = Accounts.Where(x => !existing.Contains(x)).ToArray();
+                if (missing.Length > 0)
                 {
-                    // Refuse to shift unrelated populated cells below the table.
-                    Excel.Range below = Table.Range.Offset[Table.Range.Rows.Count, 0].Resize[1, Table.Range.Columns.Count];
+                    // Grow once, then write codes in bulk: avoid ListRows.Add/auto-expansion interactions.
+                    Excel.Range below = Table.Range.Offset[Table.Range.Rows.Count, 0].Resize[missing.Length, Table.Range.Columns.Count];
                     if (Target.Application.WorksheetFunction.CountA(below) != 0)
                         throw new InvalidOperationException("Occupied cells below AuditAccountConclusions prevent adding accounts safely.");
-                    Excel.ListRow row = ((dynamic)Table.ListRows).Add(AlwaysInsert: false);
-                    Excel.Range key = (Excel.Range)row.Range.Cells[1, Table.ListColumns["AccountCode"].Index];
-                    key.NumberFormat = "@"; key.Value2 = code;
+                    if (Table.ShowTotals) throw new InvalidOperationException("Turn off the conclusions table totals row before adding accounts.");
+                    int oldRows = Table.ListRows.Count;
+                    Table.Resize(Table.Range.Resize[Table.Range.Rows.Count + missing.Length, Table.Range.Columns.Count]);
+                    var codes = new object[missing.Length, 1];
+                    for (int i = 0; i < missing.Length; i++) codes[i, 0] = missing[i];
+                    Excel.Range keys = Table.ListColumns["AccountCode"].DataBodyRange;
+                    Excel.Range appended = keys.Offset[oldRows, 0].Resize[missing.Length, 1];
+                    appended.NumberFormat = "@";
+                    appended.Value2 = codes;
                 }
                 foreach (Section section in sections)
                 {
@@ -232,12 +245,10 @@ namespace ExcelApiPoc.AddIn.Services
         private static bool HasColumns(Excel.ListObject table) => table != null && Headers.All(h => table.ListColumns.Cast<Excel.ListColumn>().Any(c => c.Name == h));
         private static HashSet<string> ReadCodes(Excel.ListObject table)
         {
-            var result = new HashSet<string>(StringComparer.Ordinal);
-            object values = table.ListColumns["AccountCode"].DataBodyRange?.Value2;
-            for (int i = 1; i <= table.ListRows.Count; i++)
-                if (!result.Add(AccountConclusionTransfer.Normalize(AccountConclusionTransfer.ValueAt(values, i, 1))))
-                    throw new InvalidOperationException("Duplicate destination account code.");
-            return result;
+            return new HashSet<string>(AccountConclusionTransfer.DestinationRows(
+                (object)table.DataBodyRange?.Value2, (object)table.DataBodyRange?.Formula,
+                table.ListRows.Count, table.ListColumns.Count, table.ListColumns["AccountCode"].Index).Keys,
+                StringComparer.Ordinal);
         }
         private static void CheckAnchor(Excel.Range cell)
         {
