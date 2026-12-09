@@ -156,9 +156,7 @@ namespace ExcelApiPoc.AddIn.Services
 
         private static Excel.ListObject FindTarget(Excel.Workbook workbook)
         {
-            Excel.Worksheet preferred = null;
-            try { preferred = (Excel.Worksheet)workbook.Worksheets["ZaveryUctov"]; }
-            catch (COMException) { }
+            Excel.Worksheet preferred = AccountConclusionIndex.FindWorksheet(workbook, "ZaveryUctov");
             if (preferred != null)
                 foreach (Excel.ListObject item in preferred.ListObjects)
                     if (string.Equals(item.Name, "AuditAccountConclusions", StringComparison.OrdinalIgnoreCase)) return item;

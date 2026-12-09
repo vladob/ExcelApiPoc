@@ -21,9 +21,8 @@ namespace ExcelApiPoc.AddIn.Services
 
         internal static Excel.ListObject Find(Excel.Workbook workbook, bool validate = true)
         {
-            Excel.Worksheet sheet;
-            try { sheet = (Excel.Worksheet)workbook.Worksheets[SheetName]; }
-            catch (COMException) { return null; }
+            Excel.Worksheet sheet = FindWorksheet(workbook, SheetName);
+            if (sheet == null) return null;
             if (Convert.ToString((object)((Excel.Range)sheet.Cells[1, 1]).Value2) != Marker)
                 throw new InvalidOperationException("The reserved worksheet " + SheetName + " contains unrelated content.");
             foreach (Excel.ListObject table in sheet.ListObjects)
@@ -90,9 +89,8 @@ namespace ExcelApiPoc.AddIn.Services
                 }
             }
             Excel.ListObject existing = Find(workbook, validate: false);
-            Excel.Worksheet indexSheet = null;
-            try { indexSheet = (Excel.Worksheet)workbook.Worksheets[SheetName]; }
-            catch (COMException) { }
+            Excel.Worksheet indexSheet = FindWorksheet(workbook, SheetName);
+            var names = GetGlobalNames(workbook);
             if (indexSheet != null && indexSheet.ProtectContents)
                 throw new InvalidOperationException("Unprotect the conclusion index worksheet first.");
             if (workbook.ProtectStructure) throw new InvalidOperationException("Unprotect the workbook structure before preparing the conclusion index.");
@@ -125,7 +123,7 @@ namespace ExcelApiPoc.AddIn.Services
                     string name = NamePrefix + location.Item1;
                     string reference = "='" + sheet.Name.Replace("'", "''") + "'!$D$" + row;
                     sheet.Names.Add(Name: "'" + sheet.Name.Replace("'", "''") + "'!_AuditConclusion", RefersTo: reference, Visible: false);
-                    Excel.Name named = GetName(workbook, name);
+                    names.TryGetValue(name, out Excel.Name named);
                     if (named == null) workbook.Names.Add(Name: name, RefersTo: reference, Visible: false);
                     else named.RefersTo = reference;
                     data[i, 0] = location.Item1;
@@ -169,11 +167,12 @@ namespace ExcelApiPoc.AddIn.Services
             object values = body.Value2;
             int count = body.Rows.Count;
             var seen = new HashSet<string>(StringComparer.Ordinal);
+            var names = GetGlobalNames(workbook);
             for (int i = 1; i <= count; i++)
             {
                 string account = AccountConclusionTransfer.Normalize(AccountConclusionTransfer.ValueAt(values, i, 1));
                 if (!seen.Add(account)) throw new InvalidOperationException("Duplicate indexed account " + account);
-                Excel.Name named = GetName(workbook, NamePrefix + account);
+                names.TryGetValue(NamePrefix + account, out Excel.Name named);
                 Excel.Range sourceCell;
                 try { sourceCell = named?.RefersToRange; }
                 catch (COMException) { sourceCell = null; }
@@ -195,10 +194,25 @@ namespace ExcelApiPoc.AddIn.Services
             return result;
         }
 
-        private static Excel.Name GetName(Excel.Workbook workbook, string name)
+        internal static Excel.Worksheet FindWorksheet(Excel.Workbook workbook, string name)
         {
-            try { return workbook.Names.Item(name); }
-            catch (COMException) { return null; }
+            // An absent optional worksheet is normal during first-time migration.
+            foreach (Excel.Worksheet sheet in workbook.Worksheets)
+                if (string.Equals(sheet.Name, name, StringComparison.OrdinalIgnoreCase)) return sheet;
+            return null;
+        }
+
+        private static Dictionary<string, Excel.Name> GetGlobalNames(Excel.Workbook workbook)
+        {
+            // Read once per operation, rather than throwing for each not-yet-created name
+            // or enumerating the collection again for every account.
+            var result = new Dictionary<string, Excel.Name>(StringComparer.OrdinalIgnoreCase);
+            foreach (Excel.Name name in workbook.Names)
+            {
+                string key = name.Name;
+                if (key.StartsWith(NamePrefix, StringComparison.OrdinalIgnoreCase)) result[key] = name;
+            }
+            return result;
         }
     }
     internal sealed class AccountConclusionCalculationScope : IDisposable
