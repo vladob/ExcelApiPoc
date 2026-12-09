@@ -1,6 +1,6 @@
-# Inštalácia doplnku ExcelApiPoc 1.3.1
+# Inštalácia doplnku ExcelApiPoc 1.3.2
 
-Pokyny pre audítora. Inštalačný balík: ExcelApiPoc.AddIn-1.3.1-x64.zip. Doplnok sa inštaluje pre aktuálne prihláseného používateľa Windows.
+Pokyny pre audítora. Inštalačný balík: ExcelApiPoc.AddIn-1.3.2-x64.zip. Doplnok sa inštaluje pre aktuálne prihláseného používateľa Windows.
 
 ## Pred inštaláciou
 
@@ -18,13 +18,13 @@ Správca musí vopred nasadiť zodpovedajúcu verziu API a databázové zmeny. I
 
 4. Spustite Excel a skontrolujte, či sa zobrazuje karta API PoC.
 
-5. Otvorte Settings (Nastavenia). Overte, že zobrazená verzia je 1.3.1 a adresa API zodpovedá údajom od správcu. Spustite Test connection (Test pripojenia). Existujúce nastavenia sa pri aktualizácii zachovajú.
+5. Otvorte Settings (Nastavenia). Overte, že zobrazená verzia je 1.3.2 a adresa API zodpovedá údajom od správcu. Spustite Test connection (Test pripojenia). Existujúce nastavenia sa pri aktualizácii zachovajú.
 
 6. Vytvorte skúšobný auditný zošit. Potom Excel zatvorte a znovu otvorte, aby ste overili aj opätovné načítanie doplnku.
 
 ## Čo sa nainštaluje
 
-Doplnok sa uloží do %LOCALAPPDATA%\ExcelApiPoc\AddIn\1.3.1. Existujúce nastavenia a lokálne uložené údaje API sa zachovajú. Prevodník ConvertToIfoSoft_v3.xlsm je samostatný zošit; tento inštalátor ho nenainštaluje ani neupraví.
+Doplnok sa uloží do %LOCALAPPDATA%\ExcelApiPoc\AddIn\1.3.2. Existujúce nastavenia a lokálne uložené údaje API sa zachovajú. Prevodník ConvertToIfoSoft_v3.xlsm je samostatný zošit; tento inštalátor ho nenainštaluje ani neupraví.
 
 ## Návrat k predchádzajúcej verzii alebo odinštalovanie
 
@@ -62,11 +62,26 @@ Ak sa objaví chyba, pošlite správcovi presné znenie alebo podrobnosti chyby,
 
 ## Prenos záverov účtov do pracovného zošita audítora
 
-1. Kliknite na Create missing account sheets. Nové účtové listy obsahujú za štyrmi hodnotiacimi riadkami riadok Zaver v stĺpci A. Záver zapíšte do stĺpca D. V starších účtových listoch doplňte tento riadok ručne; podporovaný je aj názov Záver.
-2. Auditný zošit uložte. Pripravený pracovný zošit audítora s tabuľkou AuditAccountConclusions musí byť v tom istom priečinku. Tento zošit sa distribuuje samostatne a inštalátor ho nemení.
-3. V aktívnom auditnom zošite kliknite na Export account conclusions a vyberte pracovný zošit audítora. Pred prvým uložením auditného zošita je tlačidlo neaktívne.
-4. Závery a odkazy sa prenesú podľa čísla účtu. Účty, ktoré v cieľovej tabuľke chýbajú, sa preskočia a uvedú v informačnej správe. Nové riadky sa automaticky nepridávajú. Prázdny zdrojový záver vymaže zodpovedajúci cieľový text. Ostatné účty zostanú nezmenené.
-5. Skontrolujte a uložte oba zošity. Prenos ich automaticky neukladá. V tabuľke použite Otvoriť zdroj; v pripravených pracovných listoch použite šípku ↗ vedľa záveru. Odkaz vedie na zdrojovú bunku záveru.
-6. Pri presúvaní zachovajte oba zošity v spoločnom priečinku. Po premenovaní zdrojového zošita zopakujte export, aby sa odkazy aktualizovali.
+1. Kliknite na Create missing account sheets. Doplnok pripraví aj existujúce účtové listy. Ak chýba riadok Zaver, vloží ho za hodnotiace riadky. Existujúce závery a hodnotiace texty zachová. Záver zapisujte do stĺpca D vedľa označenia Zaver alebo Záver.
+2. Zdrojový auditný zošit uložte. Cieľový pracovný zošit audítora musí byť v tom istom priečinku. Pred prvým uložením zdroja je tlačidlo exportu neaktívne.
+3. V aktívnom zdrojovom zošite kliknite na Export account conclusions a vyberte cieľový zošit. Doplnok skontroluje pripravenosť oboch zošitov.
+4. Ak je potrebná aktualizácia, zobrazí dotknuté zošity a počet neprázdnych buniek komentárov alebo odkazov, ktoré nahradí vzorcami. **No** zruší export bez úprav obsahu. **Yes** povolí aktualizáciu a export. Pred úpravami sa vytvoria záložné kópie všetkých zošitov vyžadujúcich aktualizáciu; ak zálohovanie zlyhá, aktualizácia sa nevykoná.
+5. Aktualizácia zdroja zachová závery na účtových listoch. Aktualizácia cieľa môže nahradiť pôvodné komentáre; nájdete ich v záložnej kópii. Doplní tabuľku AuditAccountConclusions, účty z dostupných rozbaľovacích zoznamov a vzorce záverov a odkazov v rozpoznaných sekciách.
+6. Export prenesie hodnoty podľa čísla účtu. Účty chýbajúce v cieľovej tabuľke preskočí a uvedie v správe. **Prázdny zdrojový záver vymaže zodpovedajúci cieľový text.** Novovytvorený riadok Zaver je prázdny, kým ho audítor nevyplní. Úplne prázdne riadky cieľovej tabuľky neprekážajú; riadok s obsahom bez čísla účtu je potrebné opraviť.
+7. Skontrolujte výslednú správu: počet prenesených a prázdnych záverov, preskočené účty, vykonané aktualizácie, umiestnenie záloh a časy jednotlivých krokov. Záloha má v názve `.before-conclusion-upgrade-` a je v rovnakom priečinku ako pôvodný zošit.
+8. V tabuľke použite Otvoriť zdroj; v pracovných listoch šípku ↗ vedľa záveru. Oba odkazy majú viesť na správny zdrojový záver. Skontrolujte aspoň dva účty s odlišným textom.
+9. Uložte oba zošity, zatvorte ich, znovu otvorte a overte odkazy. Export zošity automaticky neukladá. Pri ďalšom exporte pripravených zošitov sa aktualizácia ani zálohovanie neopakuje.
 
-Aktualizácia z funkčnej verzie 1.3.0 na 1.3.1 nevyžaduje nové zmeny API ani databázy. Po inštalácii overte verziu 1.3.1 v Settings a skúšobný prenos vrátane otvorenia odkazu.
+## Skryté údaje a odkazy
+
+Zdroj obsahuje veľmi skrytý list _AccountConclusions s tabuľkou AuditAccountConclusionSources. Slúži na rýchly prenos; audítor ho nemusí zobrazovať ani upravovať. Technické názvy buniek záverov sú skryté aj v Správcovi názvov. Existujúce nesprávne vzorce indexu sa opravia automaticky.
+
+Odkazy používajú pomenovanú bunku záveru, aby sa zachovali pri vložení riadkov. Pri presúvaní zachovajte oba zošity v spoločnom priečinku. Po premenovaní zdrojového zošita alebo účtového listu zopakujte export. Zmenený záver sa do cieľa prenesie až ďalším exportom.
+
+## Ak nastane problém
+
+Zaznamenajte celé chybové hlásenie. Ak správa upozorňuje na čiastočné zmeny, neukladajte ich bez kontroly; pôvodný stav nájdete v uvedených zálohách. Zálohy sa neobnovujú automaticky. Ochranu hárkov alebo štruktúry zošita riešte so správcom. Neupravujte technické tabuľky a názvy naslepo.
+
+Časy v správe nezahŕňajú výber súboru ani rozhodovanie v potvrdzovacom okne. Otváranie rozsiahleho cieľového zošita môže trvať dlhšie než samotný prenos.
+
+Aktualizácia z funkčnej verzie 1.3.1 na 1.3.2 nevyžaduje nové zmeny API, databázy ani prevodníka. Inštalátor nemení pracovné zošity; ich prípadnú aktualizáciu ponúkne doplnok až pri exporte záverov.

@@ -1,5 +1,5 @@
 param(
-    [string]$Version = "1.3.1",
+    [string]$Version = "1.3.2",
     [string]$ApiBaseUrl = "http://10.0.0.249:5080"
 )
 

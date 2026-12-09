@@ -1,6 +1,6 @@
 # Indexed conclusion export
 
-This feature builds on 1.3.1. The released version number is unchanged while the performance changes are tested.
+Released as part of 1.3.2. See deployment/ExcelApiPoc.AddIn/RELEASE-1.3.2.md for packaging and validation status.
 
 ## Source index and compatibility
 
@@ -50,7 +50,7 @@ Unit coverage in AccountConclusionTransferTests checks account normalization, Ex
 
 The exporter, index, range helpers and existing Excel application-state scope compile against .NET Framework 4.8 and Microsoft.Office.Interop.Excel 16.0.18925.20022 in an isolated compile project. Only workbook identity detection was stubbed for that compilation; it is unchanged in the repository. This is not a full packed-XLL build.
 
-All 14 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
+All 19 focused xUnit cases passed in a temporary .NET 8 test project linking the repository helper and test sources. Desktop Excel behavior, named links and timing comparisons remain to be verified on Windows.
 
 ## Automatic formula repair
 
