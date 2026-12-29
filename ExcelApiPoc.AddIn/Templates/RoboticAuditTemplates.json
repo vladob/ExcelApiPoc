@@ -1,0 +1,2511 @@
+[
+  {
+    "idTemplate": 1,
+    "templateId": "01",
+    "auditPosition": "wf-c1-01",
+    "step": "1",
+    "displayOrder": 1,
+    "templateName": "Zmluva o poskytovaní audítorských služieb",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 2,
+    "templateId": "02",
+    "auditPosition": "wf-c1-01",
+    "step": "1",
+    "displayOrder": 2,
+    "templateName": "Všeobecné zmluvné podmienky",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 3,
+    "templateId": "03",
+    "auditPosition": "wf-c1-01",
+    "step": "1",
+    "displayOrder": 3,
+    "templateName": "Záväzný list audítora",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 4,
+    "templateId": "04",
+    "auditPosition": "wf-c1-01",
+    "step": "1",
+    "displayOrder": 4,
+    "templateName": "Prehlásenie audítora - nezávislosť",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 5,
+    "templateId": "05",
+    "auditPosition": "wf-c2-02",
+    "step": "2",
+    "displayOrder": 5,
+    "templateName": "Potvrdenie o zverejnení zmluvy",
+    "docAuditFirm": [
+      "SHOW",
+      "ACCEPT",
+      "L_MUN"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "CONTRACT",
+      "L_MUN"
+    ]
+  },
+  {
+    "idTemplate": 6,
+    "templateId": "06",
+    "auditPosition": "wf-c2-02",
+    "step": "2",
+    "displayOrder": 6,
+    "templateName": "Určenie kontaktnej osoby",
+    "docAuditFirm": [
+      "SHOW",
+      "ACCEPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "CONTACT"
+    ]
+  },
+  {
+    "idTemplate": 7,
+    "templateId": "201",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 7,
+    "templateName": "Denník účtovných prípadov vo formáte PDF",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 8,
+    "templateId": "202",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 8,
+    "templateName": "Denník účtovných prípadov vo formáte MS EXCEL",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 9,
+    "templateId": "211",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 9,
+    "templateName": "Hlavná kniha za rok {YEAR} vo formáte PDF",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 10,
+    "templateId": "212",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 10,
+    "templateName": "Hlavná kniha za rok {YEAR} vo formáte MS EXCEL",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 11,
+    "templateId": "221",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 11,
+    "templateName": "Účtovný rozvrh platný v auditovanom roku vo formáte PDF",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 12,
+    "templateId": "222",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 12,
+    "templateName": "Zoznam použitých skratiek v účtovníctve v jednom z formárov PDF, DOC, DOCX, RTF, ODT",
+    "docAuditFirm": [
+      "SHOW"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 13,
+    "templateId": "231",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 13,
+    "templateName": "IUZ z RIS SAM vo formáte PDF",
+    "docAuditFirm": [
+      "SHOW",
+      "GOV"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "GOV"
+    ]
+  },
+  {
+    "idTemplate": 14,
+    "templateId": "232",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 14,
+    "templateName": "IUZ z RIS SAM vo formáte MS EXCEL",
+    "docAuditFirm": [
+      "SHOW",
+      "GOV"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "GOV"
+    ]
+  },
+  {
+    "idTemplate": 15,
+    "templateId": "241",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 15,
+    "templateName": "Opis finančných výkazov z RIS SAM vo formáte PDF",
+    "docAuditFirm": [
+      "SHOW",
+      "GOV"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "GOV"
+    ]
+  },
+  {
+    "idTemplate": 16,
+    "templateId": "242",
+    "auditPosition": "wf-c2-04",
+    "step": "3",
+    "displayOrder": 16,
+    "templateName": "Opis finančných výkazov z RIS SAM vo formáte MS EXCEL",
+    "docAuditFirm": [
+      "SHOW",
+      "GOV"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "GOV"
+    ]
+  },
+  {
+    "idTemplate": 17,
+    "templateId": "4001",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 17,
+    "templateName": "1. Inventarizácia majetku a záväzkov a rozdielu majetku a záväzkov",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 18,
+    "templateId": "4002",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 18,
+    "templateName": "Príkaz štatutára na vykonanie inventúry",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 19,
+    "templateId": "4003",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 19,
+    "templateName": "Menovacie dekréty členov inventarizačnej komisie",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 20,
+    "templateId": "4004",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 20,
+    "templateName": "Inventarizačný zápis",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 21,
+    "templateId": "4005",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 21,
+    "templateName": "Inventúrne súpisy",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 132,
+    "templateId": "4005a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 22,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 22,
+    "templateId": "4006",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 23,
+    "templateName": "V rámci Inventúrnych súpisov má Inventarizácia obsahovať podklad ku každému zostatku účtu vykázaného k {AUDIT_END}:",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR1",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR1",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 23,
+    "templateId": "4007",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 24,
+    "templateName": "Dlhodobý majetok",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 24,
+    "templateId": "4008",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 25,
+    "templateName": "Zoznam majetku podľa jednotlivých účtov",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 25,
+    "templateId": "4009",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 26,
+    "templateName": "Účtovné a daňové odpisy za auditovaný rok",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 26,
+    "templateId": "4010",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 27,
+    "templateName": "Odpisový plán",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 27,
+    "templateId": "4011",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 28,
+    "templateName": "Karty majetku",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 28,
+    "templateId": "4012",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 29,
+    "templateName": "Zoznam listov vlastníctva k pozemkom",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 29,
+    "templateId": "4013",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 30,
+    "templateName": "Protokoly o zaradení do majetku",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 30,
+    "templateId": "4014",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 31,
+    "templateName": "Protokoly o vyradení z majetku",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 31,
+    "templateId": "4015",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 32,
+    "templateName": "Opravné položky k dlhodobému majetku",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 133,
+    "templateId": "4015a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 33,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 32,
+    "templateId": "4016",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 34,
+    "templateName": "Zásoby",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 33,
+    "templateId": "4017",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 35,
+    "templateName": "Evidencia zásob",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 34,
+    "templateId": "4018",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 36,
+    "templateName": "Opravné položky k zásobám",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 134,
+    "templateId": "4018a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 37,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 35,
+    "templateId": "4019",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 38,
+    "templateName": "Krátkodobý finančný majetok",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 36,
+    "templateId": "4020",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 39,
+    "templateName": "Pokladnica – mincovka",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 37,
+    "templateId": "4021",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 40,
+    "templateName": "Pokladnica – pokladničná kniha",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 38,
+    "templateId": "4022",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 41,
+    "templateName": "Ceniny – evidencia cenín",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 39,
+    "templateId": "4023",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 42,
+    "templateName": "Bankové účty – zoznam účtov obce, použité označenie (skratky)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 40,
+    "templateId": "4024",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 43,
+    "templateName": "Bankové účty – výpisy (predná strana so stavom k {AUDIT_END})",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 41,
+    "templateId": "4025",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 44,
+    "templateName": "Poskytnuté návratné finančné výpomoci – zmluva",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 135,
+    "templateId": "4025a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 45,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 42,
+    "templateId": "4026",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 46,
+    "templateName": "Pohľadávky",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 43,
+    "templateId": "4027",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 47,
+    "templateName": "Evidencia jednotlivých pohľadávok – spolu s podkladmi preukazujúcimi ich vznik",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 44,
+    "templateId": "4028",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 48,
+    "templateName": "Zoznam vydaných faktúr",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 45,
+    "templateId": "4029",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 49,
+    "templateName": "Evidenciu nedaňových pohľadávok (predpis, úhrady, rozpis neuhradených)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 46,
+    "templateId": "4030",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 50,
+    "templateName": "Evidenciu daňových pohľadávok (predpis, úhrady, rozpis neuhradených)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 47,
+    "templateId": "4031",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 51,
+    "templateName": "Pohľadávky voči zamestnancom (dôvod vzniku, rozpis)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 48,
+    "templateId": "4032",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 52,
+    "templateName": "Pohľadávky z poskytnutých dotácií (zmluva, zúčtovanie)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 49,
+    "templateId": "4033",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 53,
+    "templateName": "Externé odsúhlasenie pohľadávok",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 136,
+    "templateId": "4033a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 54,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 50,
+    "templateId": "4034",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 55,
+    "templateName": "Časové rozlíšenie aktívne (Náklady budúcich období)",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 51,
+    "templateId": "4035",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 56,
+    "templateName": "Podklad k tvorbe a evidencii (rozpis poistného, členského, predplatného)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 137,
+    "templateId": "4035a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 57,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 52,
+    "templateId": "4036",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 58,
+    "templateName": "Záväzky",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 53,
+    "templateId": "4037",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 59,
+    "templateName": "Evidencia poskytnutých preddavkov",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 54,
+    "templateId": "4038",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 60,
+    "templateName": "Zoznam došlých faktúr",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 55,
+    "templateId": "4039",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 61,
+    "templateName": "Saldokonto došlých faktúr",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 56,
+    "templateId": "4040",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 62,
+    "templateName": "Evidenciu rezerv (rozpis rozpustenia, rozpis tvorby)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 57,
+    "templateId": "4041",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 63,
+    "templateName": "Rekapitulácia miezd za obdobie 12 (rozpis neuhradených miezd k {AUDIT_END})",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 58,
+    "templateId": "4042",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 64,
+    "templateName": "Evidenciu záväzkov voči poisťovniam (výstupy z príslušných poisťovní)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 59,
+    "templateId": "4043",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 65,
+    "templateName": "Evidenciu záväzkov voči finančnej správe (prehľad za obdobie 12)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 60,
+    "templateId": "4044",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 66,
+    "templateName": "Evidenciu záväzkov voči štátnemu rozpočtu (nevyčerpané dotácie, rozpis resp. vyúčtovania podané v nasledujúcom účtovnom období)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 61,
+    "templateId": "4045",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 67,
+    "templateName": "Evidenciu záväzkov voči ostatným subjektom – mimo VS (rozpis, vyúčtovania)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 62,
+    "templateId": "4046",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 68,
+    "templateName": "Rozpis ostatných záväzkov",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 63,
+    "templateId": "4047",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 69,
+    "templateName": "Úvery – výpisy (predná strana so stavom k {AUDIT_END})",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 64,
+    "templateId": "4048",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 70,
+    "templateName": "Leasingy – splátkový kalendár (s vyznačením stavu k {AUDIT_END})",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 65,
+    "templateId": "4049",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 71,
+    "templateName": "Evidenciu sociálneho fondu",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 138,
+    "templateId": "4049a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 72,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 66,
+    "templateId": "4050",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 73,
+    "templateName": "Časové rozlíšenie pasívne",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR2",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 67,
+    "templateId": "4051",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 74,
+    "templateName": "Evidencia jednotlivých nezúčtovaných transferov",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 68,
+    "templateId": "4052",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 75,
+    "templateName": "Plán rozpúšťania investičných a prevádzkových dotácií",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 139,
+    "templateId": "4052a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 76,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 69,
+    "templateId": "4101",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 77,
+    "templateName": "2. Personalistika a mzdy",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 70,
+    "templateId": "4102",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 78,
+    "templateName": "Zoznam zamestnancov a dohôd v auditovanom období – rozpis pracovných pozícií",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 71,
+    "templateId": "4103",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 79,
+    "templateName": "Rekapitulácia miezd za rok",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 72,
+    "templateId": "4104",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 80,
+    "templateName": "Zásady odmeňovania poslancov",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 73,
+    "templateId": "4105",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 81,
+    "templateName": "Informáciu o vzdaní sa nároku na odmenu poslanca",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 140,
+    "templateId": "4105a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 82,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 74,
+    "templateId": "4201",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 83,
+    "templateName": "3. Posúdenie procesov a kontrol",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 75,
+    "templateId": "4202",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 84,
+    "templateName": "Daňové priznanie a daňová analýza k vyplneniu daňového priznania",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 76,
+    "templateId": "4203",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 85,
+    "templateName": "Návrh rozpočtu na auditovaný rok",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "L_SNP",
+      "L_PNP",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "L_SNP",
+      "L_PNP",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 77,
+    "templateId": "4204",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 86,
+    "templateName": "Stanovisko kontrolóra k návrhu rozpočtu obce na auditovaný rok",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 78,
+    "templateId": "4205",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 87,
+    "templateName": "Podklad ku schodku rozpočtu",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 79,
+    "templateId": "4206",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 88,
+    "templateName": "Prehľad o úplnosti a správnosti finančných výkazov",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 80,
+    "templateId": "4207",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 89,
+    "templateName": "Súhrnnú správu o hospodárení spolu s komentárom (zriaďovatelia škol. zariadení)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "L_SNP",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 81,
+    "templateId": "4208",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 90,
+    "templateName": "Záverečný účet obce za auditovaný rok",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 82,
+    "templateId": "4209",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 91,
+    "templateName": "Stanovisko kontrolóra k návrhu Záverečného účtu obce za auditovaný rok",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 83,
+    "templateId": "4210",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 92,
+    "templateName": "Informáciu o kontrolách v auditovanom období – resp. zápisnica o výsledku kontroly (NKÚ, sociálna poisťovňa, úrad vlády a pod.)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 141,
+    "templateId": "4210a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 93,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 84,
+    "templateId": "4301",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 94,
+    "templateName": "4. Zmluvy – platné v auditovanom období",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 85,
+    "templateId": "4302",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 95,
+    "templateName": "Zoznam leasingových zmlúv (spolu so splátkovým kalendárom)",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 86,
+    "templateId": "4303",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 96,
+    "templateName": "Zoznam zmlúv o pôžičke, finančnej výpomoci",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 87,
+    "templateId": "4304",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 97,
+    "templateName": "Zoznam zmlúv o záložnom práve",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 88,
+    "templateId": "4305",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 98,
+    "templateName": "Zoznam zmlúv o poistení",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 89,
+    "templateId": "4306",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 99,
+    "templateName": "Zoznam zmlúv o poskytnutí dotácie",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 90,
+    "templateId": "4307",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 100,
+    "templateName": "Rozhodnutia o poskytnutí dotácie",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 91,
+    "templateId": "4308",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 101,
+    "templateName": "Zoznam obchodných zmlúv",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 143,
+    "templateId": "4309",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 102,
+    "templateName": "Zoznam zmlúv o úvere",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 142,
+    "templateId": "4309a",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 103,
+    "templateName": "Ostatné",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 144,
+    "templateId": "4351",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 104,
+    "templateName": "5. Výročná správa",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 145,
+    "templateId": "4352",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 105,
+    "templateName": "Výročná správa",
+    "docAuditFirm": [
+      "SHOW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 92,
+    "templateId": "4401",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 106,
+    "templateName": "6. Konsolidácia",
+    "docAuditFirm": [
+      "SHOW",
+      "HDR0",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "HDR0",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 93,
+    "templateId": "4402",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 107,
+    "templateName": "Zoznam subjektov (materská účtovná jednotka a dcérske účtovné jednotky)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 94,
+    "templateId": "4403",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 108,
+    "templateName": "Presná identifikácia – kartičky IČO, DIČ, sídlo, výpis z obchodného registra, rozhodnutie o založení",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 95,
+    "templateId": "4404",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 109,
+    "templateName": "Individuálne účtovné závierky subjektov (súvaha, výkaz ziskov a strát, poznámky) – vo formáte pdf",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 96,
+    "templateId": "4405",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 110,
+    "templateName": "Hlavná kniha predvaha za auditovaný rok (pdf, excel)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 97,
+    "templateId": "4406",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 111,
+    "templateName": "Denník účtovných prípadov za auditovaný rok (pdf, excel)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 98,
+    "templateId": "4407",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 112,
+    "templateName": "Evidencia vzájomných vzťahov",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 99,
+    "templateId": "4408",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 113,
+    "templateName": "Konsolidovaná účtovná závierka (súvaha, výkaz ziskov a strát, poznámky KUZ, konsolidovaná výročná správa)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 100,
+    "templateId": "4409",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 114,
+    "templateName": "Daňové priznanie a daňová analýza k vyplneniu daňového priznania za dcérske účtovné jednotky zriaďovateľa alebo zakladateľa",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 101,
+    "templateId": "4410",
+    "auditPosition": "wf-c2-05",
+    "step": "4",
+    "displayOrder": 115,
+    "templateName": "Školy s právnou subjektivitou – Správa o hospodárení za auditovaný rok podľa subjektov, aj dokument prevzatý zriaďovateľom (normatívne financie, nenormatívne financie a iné)",
+    "docAuditFirm": [
+      "SHOW",
+      "L_MUN",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "L_MUN",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 102,
+    "templateId": "5001",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 116,
+    "templateName": "Určenie osoby podpisujúcej IUZ",
+    "docAuditFirm": [
+      "SHOW",
+      "IUZ",
+      "BIZ",
+      "ESGN"
+    ],
+    "docUser": [
+      "SHOW",
+      "IUZ",
+      "FORM",
+      "BIZ",
+      "ESGN"
+    ]
+  },
+  {
+    "idTemplate": 103,
+    "templateId": "5002",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 117,
+    "templateName": "Potvrdenie od právnikov",
+    "docAuditFirm": [
+      "SHOW",
+      "LAW",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "LAW",
+      "FORM",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 104,
+    "templateId": "5003",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 118,
+    "templateName": "Potvrdenie od bánk",
+    "docAuditFirm": [
+      "SHOW",
+      "BANK",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "BANK",
+      "LIST",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 105,
+    "templateId": "5004",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 119,
+    "templateName": "Politicky exponovaná osoba",
+    "docAuditFirm": [
+      "SHOW",
+      "POL",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "POL",
+      "FORM",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 106,
+    "templateId": "5005",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 120,
+    "templateName": "IT dotazník",
+    "docAuditFirm": [
+      "SHOW",
+      "IT"
+    ],
+    "docUser": [
+      "SHOW",
+      "IT",
+      "FORM",
+      "ESGN"
+    ]
+  },
+  {
+    "idTemplate": 107,
+    "templateId": "5006",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 121,
+    "templateName": "Valné zhromaždenie – schválenie audítora",
+    "docAuditFirm": [
+      "SHOW",
+      "GME"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "GME"
+    ]
+  },
+  {
+    "idTemplate": 108,
+    "templateId": "5007",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 122,
+    "templateName": "Určenie konečný užívateľ výhod",
+    "docAuditFirm": [
+      "SHOW",
+      "BNF",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "BNF",
+      "FORM",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 109,
+    "templateId": "5008",
+    "auditPosition": "wf-c2-06",
+    "step": "5",
+    "displayOrder": 123,
+    "templateName": "Transakcie so spriaznenými osobami",
+    "docAuditFirm": [
+      "SHOW",
+      "REL",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "REL",
+      "FORM",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 110,
+    "templateId": "6001",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 124,
+    "templateName": "Zriaďovacia listina",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ]
+  },
+  {
+    "idTemplate": 111,
+    "templateId": "6002",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 125,
+    "templateName": "Doklad o pridelení IČO, DIČ, IČ DPH (ak je pridelené pre DPH)",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 112,
+    "templateId": "6003",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 126,
+    "templateName": "Organizačná štruktúra",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ]
+  },
+  {
+    "idTemplate": 113,
+    "templateId": "6004",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 127,
+    "templateName": "Vnútorné smernice (obeh účtovných dokladov, vedenie účtovníctva a pod.)",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 114,
+    "templateId": "6005",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 128,
+    "templateName": "Živnostenské oprávnenie",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ]
+  },
+  {
+    "idTemplate": 115,
+    "templateId": "6006",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 129,
+    "templateName": "Počet elektronických registračných pokladní (ak nemáte žiadne, napíšte číslo 0)",
+    "docAuditFirm": [
+      "SHOW",
+      "NUMBER"
+    ],
+    "docUser": [
+      "SHOW",
+      "NUMBER"
+    ]
+  },
+  {
+    "idTemplate": 116,
+    "templateId": "6007",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 130,
+    "templateName": "Menovanie do funkcie – štatutár | Osvedčenie o zvolení za starostu",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 117,
+    "templateId": "6008",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 131,
+    "templateName": "Výpis z obchodného registra",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "note": "Ak ste zakladateľom alebo zriaďovateľom obchodnej spoločnosti, rozpočtovej organizácie, príspevkovej organizácie, školy s právnou subjektivitou, sociálneho podniku."
+  },
+  {
+    "idTemplate": 118,
+    "templateId": "6009",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 132,
+    "templateName": "Konsolidovaný celok – zoznam subjektov konsolidovaného celku, kde ste zriaďovateľom alebo zakladateľom (aj s identifikáciou IČO)",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT",
+      "MULTI"
+    ]
+  },
+  {
+    "idTemplate": 119,
+    "templateId": "6010",
+    "auditPosition": "wf-c2-07",
+    "step": "6",
+    "displayOrder": 133,
+    "templateName": "Informáciu o účasti v sieti (vzájomne prepojené subjekty)",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC",
+      "OPT"
+    ]
+  },
+  {
+    "idTemplate": 120,
+    "templateId": "7001",
+    "auditPosition": "wf-c2-08",
+    "step": "7",
+    "displayOrder": 134,
+    "templateName": "Vyhlásenie vedenia auditovaného subjektu",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW",
+      "DOC"
+    ]
+  },
+  {
+    "idTemplate": 121,
+    "templateId": "8001",
+    "auditPosition": "wf-c1-07a",
+    "step": "7a",
+    "displayOrder": 135,
+    "templateName": "Kontrola kvality zákazky",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": []
+  },
+  {
+    "idTemplate": 122,
+    "templateId": "9001",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 136,
+    "templateName": "Správa audítora o overení individuálnej účtovnej závierky",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "FS_I"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 123,
+    "templateId": "9002",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 137,
+    "templateName": "Správa audítora o overení konsolidovanej účtovnej závierky",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "FS_C"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 124,
+    "templateId": "9003",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 138,
+    "templateName": "Výročná správa k individuálnej účtovnej závierke",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "FS_I"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 125,
+    "templateId": "9004",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 139,
+    "templateName": "Výročná správa ku konsolidovanej účtovnej závierke",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC",
+      "FS_C"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 126,
+    "templateId": "9005",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 140,
+    "templateName": "Preberací protokol",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 127,
+    "templateId": "9006",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 141,
+    "templateName": "List audítora vedeniu",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 128,
+    "templateId": "9007",
+    "auditPosition": "wf-c2-01-af",
+    "step": "8",
+    "displayOrder": 142,
+    "templateName": "Faktúra za poskytnuté služby",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": [
+      "SHOW"
+    ]
+  },
+  {
+    "idTemplate": 129,
+    "templateId": "10001",
+    "auditPosition": "wf-c2-02-af",
+    "step": "9",
+    "displayOrder": 143,
+    "templateName": "Spis audítora",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": []
+  },
+  {
+    "idTemplate": 130,
+    "templateId": "10002",
+    "auditPosition": "wf-c2-02-af",
+    "step": "9",
+    "displayOrder": 144,
+    "templateName": "Popis pracovnej činnosti",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": []
+  },
+  {
+    "idTemplate": 131,
+    "templateId": "10003",
+    "auditPosition": "wf-c2-02-af",
+    "step": "9",
+    "displayOrder": 145,
+    "templateName": "Uzatvorenie spisu",
+    "docAuditFirm": [
+      "SHOW",
+      "DOC"
+    ],
+    "docUser": []
+  }
+]

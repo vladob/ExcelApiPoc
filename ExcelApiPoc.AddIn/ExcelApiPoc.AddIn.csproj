@@ -269,6 +269,8 @@
     <Compile Include="Services\AccountDetailSnapshot.cs" />
     <Compile Include="Services\AccountDetailWorksheetWriter.cs" />
     <Compile Include="Services\AuditNavigationWorksheet.cs" />
+    <Compile Include="Services\RoboticAuditTemplateCatalog.cs" />
+    <Compile Include="Services\RoboticAuditWorksheetWriter.cs" />
     <Compile Include="Models\AccountDetailSettings.cs" />
     <Compile Include="Services\AuditWorkbookWorksheetLayout.cs" />
     <Compile Include="Services\CanonicalReconciliationAccountSummaryAdapter.cs" />
@@ -298,6 +300,9 @@
     <Compile Include="Services\TemplateMetadataCache.cs" />
   </ItemGroup>
   <ItemGroup>
+    <EmbeddedResource Include="Templates\RoboticAuditTemplates.json">
+      <LogicalName>ExcelApiPoc.AddIn.Templates.RoboticAuditTemplates.json</LogicalName>
+    </EmbeddedResource>
     <EmbeddedResource Include="Templates\PerformanceMateriality.xlsx">
       <LogicalName>ExcelApiPoc.AddIn.Templates.PerformanceMateriality.xlsx</LogicalName>
     </EmbeddedResource>

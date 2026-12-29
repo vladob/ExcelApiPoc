@@ -50,6 +50,9 @@ namespace ExcelApiPoc.AddIn
                 onAction='OnRecalculateAuditReport'
                 getEnabled='GetRecalculateAuditReportEnabled'/>
         </group>
+        <group id='groupRoboticAudit' label='Robotic Audit'>
+            <button id='buttonRoboticAuditCatalog' label='RA Document Catalogue' size='large' imageMso='FileNew' onAction='OnRoboticAuditCatalog' getEnabled='GetRecalculateGeneralLedgerEnabled'/>
+        </group>
         <group id='groupRegisterUz' label='RegisterUZ'>
             <button id='buttonOpenRegisterUzReport' label='Open RegisterUZ Report' size='large' imageMso='FieldChooser' onAction='OnOpenRegisterUzReport' getEnabled='GetOpenRegisterUzReportEnabled'/>
         </group>
@@ -173,9 +176,26 @@ namespace ExcelApiPoc.AddIn
         {
             _ribbon?.InvalidateControl("buttonCreateAccountDetails");
             _ribbon?.InvalidateControl("buttonRefreshNavigation");
+            _ribbon?.InvalidateControl("buttonRoboticAuditCatalog");
             _ribbon?.InvalidateControl(RecalculateGeneralLedgerControlId);
             _ribbon?.InvalidateControl(RecalculateAuditReportControlId);
             _ribbon?.InvalidateControl(OpenRegisterUzReportControlId);
+        }
+
+        public void OnRoboticAuditCatalog(IRibbonControl control)
+        {
+            _ = control;
+            try
+            {
+                Excel.Application application = (Excel.Application)ExcelDnaUtil.Application;
+                Excel.Workbook workbook = application.ActiveWorkbook;
+                if (workbook == null || !AuditWorkbookIdentity.IsAuditWorkbook(workbook)) return;
+                RoboticAuditWorksheetWriter.CreateOrOpenPreview(workbook);
+            }
+            catch (Exception exception)
+            {
+                MessageBox.Show(exception.Message, "Robotic Audit", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            }
         }
 
         public void OnSettings(IRibbonControl control)
