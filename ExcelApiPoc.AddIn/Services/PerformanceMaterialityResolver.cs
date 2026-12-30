@@ -36,12 +36,15 @@ namespace ExcelApiPoc.AddIn.Services
     {
         public static SignificanceValue Resolve(AccountingEntityPackageEnvelope package,
             IEnumerable<SignificanceMapping> mappings, string source, int year,
-            long? selectedStatementId = null, FinancialStatementDto scope = null)
+            long? selectedStatementId = null, FinancialStatementDto scope = null, DateTime? periodStart = null, DateTime? periodEnd = null)
         {
             var result = new SignificanceValue();
             if (package == null) return Missing(result, "RegisterUZ data is unavailable.");
+            var period = ExcelApiPoc.AccountingImport.Models.AccountingPeriod.Resolve(year, periodStart, periodEnd);
+            string from = period.Start.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
+            string to = period.End.ToString("yyyy-MM", System.Globalization.CultureInfo.InvariantCulture);
             var statements = package.FinancialStatements.Where(x =>
-                x.Statement.PeriodFrom == year + "-01" && x.Statement.PeriodTo == year + "-12" &&
+                x.Statement.PeriodFrom == from && x.Statement.PeriodTo == to &&
                 (selectedStatementId.HasValue ||
                  ((x.Statement.IsConsolidated == true) == (scope?.IsConsolidated == true) &&
                   (x.Statement.IsConsolidatedCentralGovernment == true) == (scope?.IsConsolidatedCentralGovernment == true) &&

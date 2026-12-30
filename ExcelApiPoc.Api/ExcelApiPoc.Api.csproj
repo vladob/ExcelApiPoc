@@ -19,4 +19,5 @@
 		<ProjectReference Include="..\RegisterUz.Sync\RegisterUz.Sync.csproj" />
 	</ItemGroup>
 <ItemGroup><ProjectReference Include="../ExcelApiPoc.MkSoft.DataAccess/ExcelApiPoc.MkSoft.DataAccess.csproj" /></ItemGroup>
+  <ItemGroup><InternalsVisibleTo Include="ExcelApiPoc.Api.Tests" /></ItemGroup>
 </Project>

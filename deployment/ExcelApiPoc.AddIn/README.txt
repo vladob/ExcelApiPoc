@@ -47,3 +47,9 @@ Pilot verification
 5. Close and reopen Excel and confirm the ribbon loads again.
 6. Verify the same API URL while connected through WireGuard outside the office.
 
+
+Version 1.3.2
+-------------
+See INSTALL-SK.md for Slovak installation and conclusion-export instructions.
+See RELEASE-1.3.2.md for changes and package verification. Workbook upgrades
+are offered during export, require approval and create backups before changes.

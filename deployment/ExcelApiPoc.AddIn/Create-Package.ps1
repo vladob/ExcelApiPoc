@@ -27,6 +27,14 @@ $PayloadFolder = Join-Path $PackageFolder "payload"
 $PayloadXll    = Join-Path $PayloadFolder "ExcelApiPoc.AddIn.xll"
 $ZipFile       = Join-Path $ArtifactsRoot "$PackageName.zip"
 
+$installerSource = Get-Content -LiteralPath (Join-Path $DeploymentRoot "Install.ps1") -Raw
+if ($installerSource -notmatch '\[string\]\$Version = "([^"]+)"' -or $Matches[1] -ne $Version) {
+    throw "Install.ps1 default version must match package version '$Version'."
+}
+if (-not (Test-Path -LiteralPath (Join-Path $DeploymentRoot "RELEASE-$Version.md"))) {
+    throw "Release notes for version '$Version' are missing."
+}
+
 # ------------------------------------------------------------
 # Git identity / release safety
 # ------------------------------------------------------------
@@ -139,7 +147,8 @@ $DeploymentFiles = @(
     "Uninstall.ps1",
     "Deployment.Common.ps1",
     "README.txt",
-    "RELEASE-1.2.0.md"
+    "INSTALL-SK.md",
+    "RELEASE-$Version.md"
 )
 
 foreach ($File in $DeploymentFiles) {

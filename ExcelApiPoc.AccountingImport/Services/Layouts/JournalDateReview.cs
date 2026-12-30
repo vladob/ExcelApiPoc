@@ -9,7 +9,14 @@ namespace ExcelApiPoc.AccountingImport.Services.Layouts
         {
             if(!dateParsed || row.PostingDate.Year < 1900 || fiscalYear == 0 ||
                row.PostingDate.Year != fiscalYear || (accountingDate.HasValue && accountingDate.Value.Year != fiscalYear))
-                row.DateExceptionResolution = JournalDateExceptionResolution.Excluded;
+            {
+                if (!row.DateExceptionResolution.HasValue)
+                {
+                    row.DateExceptionResolution = JournalDateExceptionResolution.Excluded;
+                    row.AutomaticCalendarDateExclusion = true;
+                    row.ReviewedAccountingDate = accountingDate;
+                }
+            }
         }
     }
 }

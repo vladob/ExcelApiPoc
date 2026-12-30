@@ -21,7 +21,8 @@ namespace ExcelApiPoc.AddIn.Services
             ((Excel.Range)sheet.Cells[5, 1]).Value2 = "Created by add-in: " +
                 DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
             ((Excel.Range)sheet.Cells[6, 1]).Value2 = journal.CompanyName;
-            ((Excel.Range)sheet.Cells[7, 1]).Value2 = "IČO: " + journal.Ico + "    Fiscal year: " + journal.FiscalYear;
+            ((Excel.Range)sheet.Cells[7, 1]).Value2 = "IČO: " + journal.Ico + "    Fiscal year: " + journal.FiscalYear + "    Period: " +
+                AccountingPeriod.Resolve(journal.FiscalYear, journal.PeriodStart, journal.PeriodEnd);
             UpdateWorkbookFileName(workbook);
             ((Excel.Range)sheet.Cells[9, 1]).Value2 = "Accounting journal: " + System.IO.Path.GetFileName(journal.SourceFileName);
             if (ledger != null)
@@ -35,12 +36,13 @@ namespace ExcelApiPoc.AddIn.Services
                 ((Excel.Range)sheet.Cells[lastSourceRow, 1]).Value2 =
                     "Accounting framework: " + System.IO.Path.GetFileName(framework.SourceFileName);
             }
-            int outsideYear = journal.Rows.Count(x => x.PostingDate.Year != journal.FiscalYear);
+            var period = AccountingPeriod.Resolve(journal.FiscalYear, journal.PeriodStart, journal.PeriodEnd);
+            int outsideYear = journal.Rows.Count(x => !period.Contains(x.PostingDate));
             if (outsideYear > 0)
             {
                 Excel.Range source = (Excel.Range)sheet.Cells[10, 1];
                 source.Value2 = Convert.ToString(source.Value2) + Environment.NewLine + outsideYear +
-                    " journal records have dates outside the fiscal year; review their resolutions.";
+                    " journal records have dates outside the accounting period; review their resolutions.";
                 source.WrapText = true;
                 source.EntireRow.RowHeight = 30;
             }

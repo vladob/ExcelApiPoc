@@ -55,7 +55,9 @@ namespace ExcelApiPoc.AddIn.Services
                 "AccountingModel", "Ico", "FiscalYear", "SelectionSource",
                 "RegisterUzReportId", "RetrievalSource", "CachePath",
                 "FrameworkCode", "FrameworkVersionCode",
-                "CalculationConfigurationCode", "ApplicableDate"
+                "CalculationConfigurationCode", "ApplicableDate",
+                "SelectionNotice", "TemplateEvidenceStatementId", "TemplateEvidenceReportId",
+                "TemplateEvidencePeriodFrom", "TemplateEvidencePeriodTo"
             };
 
             var rows = new List<object[]>
@@ -81,7 +83,12 @@ namespace ExcelApiPoc.AddIn.Services
                     package.FrameworkCode,
                     package.FrameworkVersionCode,
                     package.CalculationConfigurationCode,
-                    package.ApplicableDate
+                    package.ApplicableDate,
+                    reportContext.SelectionNotice,
+                    reportContext.TemplateEvidenceStatementId,
+                    reportContext.TemplateEvidenceReportId,
+                    reportContext.TemplateEvidencePeriodFrom,
+                    reportContext.TemplateEvidencePeriodTo
                 }
             };
             AddTable(

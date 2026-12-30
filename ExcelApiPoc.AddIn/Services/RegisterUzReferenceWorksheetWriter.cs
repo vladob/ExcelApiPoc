@@ -51,7 +51,13 @@ namespace ExcelApiPoc.AddIn.Services
 
             if (selection == null)
             {
-                throw new ArgumentNullException(nameof(selection));
+                // Keep the table contract for reconciliation/recalculation, but no
+                // official values: a historical template is not a current filing.
+                Excel.Worksheet empty = AddWorksheet(workbook);
+                AddEmptyTable(empty, ReportTableHeaders, 1, ReportTablesTableName);
+                AddEmptyTable(empty, ReportValueHeaders, 5, ReportValuesTableName);
+                empty.Visible = Excel.XlSheetVisibility.xlSheetHidden;
+                return empty;
             }
 
             if (selection.Statement?.Statement == null)
@@ -98,6 +104,19 @@ namespace ExcelApiPoc.AddIn.Services
                 Excel.XlSheetVisibility.xlSheetHidden;
 
             return worksheet;
+        }
+
+        private static void AddEmptyTable(Excel.Worksheet sheet, string[] headers, int row, string name)
+        {
+            var values = new object[1, headers.Length];
+            for (int i = 0; i < headers.Length; i++) values[0, i] = headers[i];
+            Excel.Range header = sheet.Range[sheet.Cells[row, 1], sheet.Cells[row, headers.Length]];
+            header.Value2 = values;
+            Excel.Range range = sheet.Range[sheet.Cells[row, 1], sheet.Cells[row + 1, headers.Length]];
+            var table = sheet.ListObjects.Add(Excel.XlListObjectSourceType.xlSrcRange, range,
+                Type.Missing, Excel.XlYesNoGuess.xlYes, Type.Missing);
+            table.Name = name;
+            if (table.ListRows.Count > 0) table.ListRows[1].Delete();
         }
 
         private static Excel.Worksheet AddWorksheet(

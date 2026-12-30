@@ -10,5 +10,7 @@ namespace ExcelApiPoc.AccountingImport.Models
         public string GeneralLedgerFilePath { get; set; }
         public string ExpectedIco { get; set; }
         public int ExpectedFiscalYear { get; set; }
+        public System.DateTime? PeriodStart { get; set; }
+        public System.DateTime? PeriodEnd { get; set; }
     }
 }

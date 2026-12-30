@@ -2,6 +2,8 @@ namespace ExcelApiPoc.Api.Data;
 
 public sealed record CalculationReportCandidate
 {
+    public string PeriodFrom { get; init; } = string.Empty;
+    public string PeriodTo { get; init; } = string.Empty;
     public long RegisterUzEntityId { get; init; }
     public string Ico { get; init; } = string.Empty;
     public string? EntityName { get; init; }

@@ -66,7 +66,9 @@ namespace ExcelApiPoc.AddIn.Services
             "TemplatePackageFrameworkCode",
             "TemplatePackageFrameworkVersionCode",
             "TemplateCalculationConfigurationCode",
-            "TemplatePackageApplicableDate"
+            "TemplatePackageApplicableDate",
+            "FiscalPeriodStart",
+            "FiscalPeriodEnd"
         };
 
         public static Excel.Worksheet AddWorksheet(
@@ -130,6 +132,11 @@ namespace ExcelApiPoc.AddIn.Services
             values[1, 9] = reportContext.FiscalYear;
             values[1, 10] = dateFrom;
             values[1, 11] = dateTo;
+            var period = AccountingPeriod.Resolve(journalImport.FiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd);
+            values[1, 54] = period.Start.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            values[1, 55] = period.End.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            ((Excel.Range)worksheet.Cells[2, 55]).NumberFormat = "@";
+            ((Excel.Range)worksheet.Cells[2, 56]).NumberFormat = "@";
             values[1, 12] = journalImport.ImportedAtUtc;
             values[1, 13] = journalImport.Rows.Count;
             values[1, 14] = 0;
@@ -283,6 +290,11 @@ namespace ExcelApiPoc.AddIn.Services
             values[1, 9] = journalImport.FiscalYear;
             values[1, 10] = dateFrom;
             values[1, 11] = dateTo;
+            var period = AccountingPeriod.Resolve(journalImport.FiscalYear, journalImport.PeriodStart, journalImport.PeriodEnd);
+            values[1, 54] = period.Start.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            values[1, 55] = period.End.ToString("yyyy-MM-dd", System.Globalization.CultureInfo.InvariantCulture);
+            ((Excel.Range)worksheet.Cells[2, 55]).NumberFormat = "@";
+            ((Excel.Range)worksheet.Cells[2, 56]).NumberFormat = "@";
             values[1, 12] = journalImport.ImportedAtUtc;
             values[1, 13] = journalImport.Rows.Count;
             values[1, 14] = 0;
